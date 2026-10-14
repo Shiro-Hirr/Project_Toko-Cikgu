@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Cikgu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .text-outline {
+            color: white;
+            -webkit-text-stroke: 1.5px #4a4a4a;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.2);
+        }
+
+        /* Latar belakang halaman tengah (menggunakan placeholder gambar + overlay putih transparan) */
+        .main-background {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.347), rgba(255, 255, 255, 0.073)), url('./gambar.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* Efek hover pada kartu agar lebih interaktif */
+        .card-hover {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-100">  
+
+    <!-- HEADER -->
+    <header class="bg-[#315444] text-white py-4 shadow-md z-10">
+        <div class="container mx-auto flex items-center justify-center gap-3">
+            <!-- Ikon Keranjang SVG -->
+            <div class="bg-white rounded-full p-2 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#315444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+            </div>
+            <h1 class="text-3xl font-bold tracking-wide">Toko Cikgu</h1>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-background flex-grow flex items-center justify-center p-8 z-0 relative">
+        
+        <!-- Flex container untuk kartu, akan menumpuk di HP dan berjajar di desktop -->
+        <div class="flex flex-col md:flex-row gap-8 md:gap-12 w-full max-w-4xl justify-center items-center">
+            
+            <!-- KARTU 1: Butik CJDW -->
+            <a href="#" class="card-hover w-64 h-64 md:w-72 md:h-72 bg-[#635775] border-[6px] border-[#2c2a33] rounded-[2rem] p-4 cursor-pointer shadow-lg no-underline flex flex-col block">
+                <!-- Layer dalam -->
+                <div class="bg-white/40 w-full h-full rounded-[1.2rem] flex flex-col items-center justify-center gap-2 p-4 text-center">
+                    <!-- Ikon Keranjang -->
+                    <div class="bg-white/70 rounded-full p-3 mb-2 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#635775" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-bold text-outline leading-tight">Butik<br>CJDW</h2>
+                </div>
+            </a>
+
+            <!-- KARTU 2: Keudai Cikgu -->
+            <a href="#" class="card-hover w-64 h-64 md:w-72 md:h-72 bg-[#8eb9a0] border-[6px] border-[#2c2a33] rounded-[2rem] p-4 cursor-pointer shadow-lg no-underline flex flex-col block">
+                <!-- Layer dalam -->
+                <div class="bg-white/40 w-full h-full rounded-[1.2rem] flex flex-col items-center justify-center gap-2 p-4 text-center">
+                    <!-- Ikon Keranjang -->
+                    <div class="bg-white/70 rounded-full p-3 mb-2 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8eb9a0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-bold text-outline leading-tight">Keudai<br>Cikgu</h2>
+                </div>
+            </a>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#413753] text-white py-6 text-center z-10 font-sans">
+        <div class="container mx-auto px-4">
+            <p class="text-sm md:text-base font-medium mb-1 tracking-wide">Toko dengan produk kaya manfaat dan berguna, tunggu apa lagi? beli sekarang!</p>
+            <p class="text-sm md:text-base font-bold text-gray-300">@TokoCikgu</p>
+        </div>
+    </footer>
+
+</body>
+</html>
