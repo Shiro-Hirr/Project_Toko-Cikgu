@@ -1,0 +1,15 @@
+# Folder Virtual Environment
+env/
+venv/
+ENV/
+
+# Cache Python yang tidak perlu diupload
+__pycache__/
+*.pyc
+
+# File rahasia (password, kredensial API)
+.env
+
+# File database lokal (jika nanti mencoba SQLite)
+*.sqlite3
+*.db
