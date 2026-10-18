@@ -1,20 +1,24 @@
+#IMPORT PROT AN
 from fastapi import FastAPI, HTTPException, Depends
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 import mysql.connector
 from pydantic import BaseModel, Field
 import bcrypt
 import jwt
 from datetime import datetime, timedelta
+#IMPORT PROT AN
 
+#DECLARE PARAM & FUNCTION
 SECRET_KEY = "rahasia_dagang_toko_cikgu_hehe"
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/login")
+security_bearer = HTTPBearer()
 ALGORITHM = "HS256"
 WAKTU_KADALUARSA = 120
 
-def verif_tiket(token : str = Depends(oauth2_scheme)):
+def verif_tiket(kredensial : HTTPAuthorizationCredentials = Depends(security_bearer)):
     try :
-        payload = jwt.decode(token, SECRET_KEY, algorithms=ALGORITHM)
+        token = kredensial.credentials
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         email_cek = payload.get("sub")
         if email_cek is None:
             raise HTTPException(status_code=401, detail="Tiket Tidak Valid")
@@ -24,7 +28,6 @@ def verif_tiket(token : str = Depends(oauth2_scheme)):
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Tiket Palsu atau Rusak")
     
-
 def buat_jwt(data_user : dict):
     data_encode = data_user.copy()
     waktu_exp = datetime.utcnow() + timedelta(minutes=WAKTU_KADALUARSA)
@@ -57,7 +60,10 @@ def buka_koneksi():
         database="projek_pkk"
     )
     return koneksi
+#DECLARE PARAM & FUNCTION
 
+
+#PYDANTIC CLASS
 class ProdukBaru(BaseModel):
     nama : str
     harga : int
@@ -72,6 +78,13 @@ class UserLogin(BaseModel):
     email : str
     password : str
 
+class ItemKeranjang(BaseModel):
+    id_produk : int
+    jumlah : int
+#PYDANTIC CLASS
+
+
+#ENDPOINT
 @app.get("/api/products")
 def getAllProduk():
     db = buka_koneksi()
@@ -133,7 +146,7 @@ def userRegister(data : UserRegister):
     kursor.close()
     db.close()
 
-    return {"status" : "berhasil", "pesan" : "User {data.nama} berhadil didaftarkan"}
+    return {"status" : "berhasil", "pesan" : f"User {data.nama} berhadil didaftarkan"}
 
 @app.post("/api/login")
 def userLogin(data : UserLogin):
@@ -158,17 +171,41 @@ def userLogin(data : UserLogin):
     tiket_jwt = buat_jwt(user_identitas)
 
     return {"status" : "berhasil",
-            "pesan" : "Selamat datang kembali {user['nama']}",
-            "acces_token" : tiket_jwt,
+            "pesan" : f"Selamat datang kembali {user['nama']}",
+            "access_token" : tiket_jwt,
             "token_type" : "bearer",
             "data_user" : {
                 "nama" : user["nama"],
             } }
 
 @app.get("/api/profil-rahasia")
-def openProfil(pengguna : dict = Depends(verif_tiket)):
+def openProfil(user : dict = Depends(verif_tiket)):
     return {
         "status" : "berhasil",
-        "pesan" : "Selamat datang di ruang vip, email anda : {pengguna['sub']}",
-        "id_pengguna" : pengguna["id"]
+        "pesan" : f"Selamat datang di ruang vip, email anda : {user['sub']}",
+        "id_pengguna" : user["id"]
     }
+
+@app.post("/api/keranjang")
+def addKeranjang(data : ItemKeranjang, user : dict = Depends(verif_tiket)):
+    id_user = user["id"]
+    db = buka_koneksi()
+    kursor = db.cursor()
+
+    sql_cek = "select * from produk where id=%s"
+    kursor.execute(sql_cek, (data.id_produk,))
+    produk_avail = kursor.fetchone()
+    if not produk_avail:
+        kursor.close()
+        db.close()
+        raise HTTPException(status_code=404, detail="Produk Tidak Ditemukan")
+
+    sql = "insert into keranjang (id_pengguna, id_produk, jumlah) values (%s,%s,%s)"
+    values = (id_user, data.id_produk, data.jumlah)
+    kursor.execute(sql, values)
+    db.commit()
+    kursor.close()
+    db.close()
+
+    return {"status" : "berhasil", "pesan" : f"Berhasil Menambahkan {data.jumlah} ke Keranjang"}
+#ENDPOINT
