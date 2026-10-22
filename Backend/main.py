@@ -208,4 +208,25 @@ def addKeranjang(data : ItemKeranjang, user : dict = Depends(verif_tiket)):
     db.close()
 
     return {"status" : "berhasil", "pesan" : f"Berhasil Menambahkan {data.jumlah} ke Keranjang"}
+
+@app.get("/api/keranjang")
+def showKeranjang(user : dict = Depends(verif_tiket)):
+    id_user = user['id']
+    db = buka_koneksi()
+    kursor = db.cursor(dictionary=True)
+
+    sql = "select k.id as id_keranjang, p.id as id_produk, p.nama_produk, k.jumlah, (k.jumlah * p.harga) as subtotal from keranjang k inner join produk p on k.id_produk = p.id where k.id_pengguna = %s"
+    kursor.execute(sql, (id_user,))
+    keranjang = kursor.fetchall()
+
+    kursor.close()
+    db.close()
+
+    total_harga = 0
+    for i in keranjang:
+        total_harga += i["subtotal"]
+
+    return{"status" : "berhasil", "pesan" : "Berhasil memuat produk", "data" : keranjang, "total" : total_harga}
+
+
 #ENDPOINT
