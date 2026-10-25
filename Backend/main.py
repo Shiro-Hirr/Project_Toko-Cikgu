@@ -35,6 +35,23 @@ def buat_jwt(data_user : dict):
     tiket = jwt.encode(data_encode, SECRET_KEY, algorithm=ALGORITHM)
     return tiket
 
+def buat_nopesanan():
+    waktu = datetime.now()
+    urutan = 0
+    tgl_sekarang = waktu.strftime("%Y%m%d")
+    pola = f"TRX-{tgl_sekarang}-%"
+    sql_cek = "select no_pesanan from transaksi where no_pesanan like %s order by id desc limit 1"
+    kursor.execute(sql_cek,(pola,))
+    tgl_akhir = kursor.fethone()
+    if not tgl_akhir:
+        urutan = 1
+    else :
+        nota_lama = tgl_akhir["no_pesanan"]
+        urutan_lama = int(nota_lama.split('-')[2]) 
+        urutan = urutan_lama + 1
+    return f"TRX-{tgl_sekarang}-{urutan:03d}"
+    
+
 def acak_pw(pw_asli : str):
     pw_bytes = pw_asli.encode('utf-8')
     hashed_pw = bcrypt.hashpw(pw_bytes, bcrypt.gensalt())
@@ -81,6 +98,12 @@ class UserLogin(BaseModel):
 class ItemKeranjang(BaseModel):
     id_produk : int
     jumlah : int
+
+class Checkout(BaseModel):
+    ongkir : int
+    diskon : int
+    metode : str
+    alamat : str
 #PYDANTIC CLASS
 
 
@@ -200,9 +223,18 @@ def addKeranjang(data : ItemKeranjang, user : dict = Depends(verif_tiket)):
         db.close()
         raise HTTPException(status_code=404, detail="Produk Tidak Ditemukan")
 
-    sql = "insert into keranjang (id_pengguna, id_produk, jumlah) values (%s,%s,%s)"
-    values = (id_user, data.id_produk, data.jumlah)
-    kursor.execute(sql, values)
+    sql_cek_insert = "select * from keranjang where id_produk = %s"
+    kursor.execute(sql_cek_insert,(data.id_produk,))
+    keranjang_ada = kursor.fetchone()
+
+    if not keranjang_ada:
+        sql = "insert into keranjang (id_pengguna, id_produk, jumlah) values (%s,%s,%s)"
+        values = (id_user, data.id_produk, data.jumlah)
+        kursor.execute(sql, values)
+    else:
+        sql_update = "update keranjang set jumlah = jumlah + %s where id_produk = %s"
+        kursor.execute(sql_update,(data.jumlah,data.id_produk))
+
     db.commit()
     kursor.close()
     db.close()
@@ -227,6 +259,76 @@ def showKeranjang(user : dict = Depends(verif_tiket)):
         total_harga += i["subtotal"]
 
     return{"status" : "berhasil", "pesan" : "Berhasil memuat produk", "data" : keranjang, "total" : total_harga}
+
+@app.delete("/api/keranjang/{id_keranjang}")
+def deleteKeranjang(id_keranjang : int, user : dict = Depends(verif_tiket)):
+    user_id = user['id']
+    db = buka_koneksi()
+    kursor = db.cursor()
+
+    sql = "delete from keranjang where id_pengguna = %s and id = %s"
+    kursor.execute(sql, (user_id,id_keranjang))
+    db.commit()
+    barang_dihapus = kursor.rowcount
+
+
+    kursor.close()
+    db.close()
+
+    if barang_dihapus == 0:
+        raise HTTPException(status_code=404, detail="Item tidak ditemukan")
+
+    return {"status" : "berhasil", "pesan" : f"barang di keranjang {id_keranjang} berhasil dihapus dari keranjang"}
+
+@app.post("/api/checkout")
+def Checkout(data : Checkout, user : dict = Depends(verif_tiket)):
+    id_user = user['id']
+    db = buka_koneksi()
+    kursor = db.cursor(dictionary=True)
+
+    sql_user = "select * from pengguna where id=%s"
+    kursor.execute(sql_user,(id_user,))
+    pengguna = kursor.fetchone()
+
+    sql = "select k.id as id_keranjang, p.id as id_produk, p.nama_produk, p.stok, k.jumlah, (k.jumlah * p.harga) as subtotal from keranjang k inner join produk p on k.id_produk = p.id where k.id_pengguna = %s"
+    kursor.execute(sql, (id_user,))
+    keranjang = kursor.fetchall()
+    keranjang_ada = kursor.rowcount
+
+    if keranjang_ada == 0:
+        kursor.close()
+        db.close()
+        raise HTTPException(status_code=404, detail="Keranjang kosong")
+
+    for a in keranjang:
+        if a["jumlah"] > a["stok"]:
+            raise HTTPException(status_code=400, detail="Stok tidak mencukupi")
+    
+    total_harga = 0
+    for i in keranjang:
+        total_harga += i["subtotal"]
+
+    sql_insert = "insert into transaksi(no_pesanan, id_pengguna, total_harga, ongkir, diskon, total_akhir, metode_bayar, alamat_kirim) values (%s,%s,%s,%s,%s,%s,%s,%s)"
+    values = (buat_nopesanan, id_user, total_harga, data.ongkir, data.diskon, (total_harga-data.diskon+data.ongkir), data.metode, data.alamat)
+    kursor.execute(sql_insert, values)
+    id_pesanan = kursor.lastrowid
+
+    for i in keranjang:
+        sql_insertt = "insert into detail_transaksi(id_transaksi, id_produk, kuantitas, harga) values (%s,%s,%s,%s)"
+        valuess = (id_pesanan,i["id_produk"], i["jumlah"], i["subtotal"])
+        kursor.execute(sql_insertt,valuess)
+
+        sql_update = "update produk set stok = stok - %s where id =%s"
+        kursor.execute(sql_update,(i["jumlah"],i["id_produk"]))
+
+    sql_delete = "delete from keranjang where id =%s"
+    kursor.execute(sql_delete,(i["id_keranjang"],))
+    db.commit()
+
+    kursor.close()
+    db.close()
+    return {"status" : "berhasil", "pesan" : "Produk di keranjang anda berhasil di checkout"}
+
 
 
 #ENDPOINT
