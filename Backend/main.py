@@ -420,7 +420,7 @@ def bayar_pesanan(no_pesanan: str, user: dict = Depends(verif_tiket)):
             "pesan": "Pesanan ini sudah dibayar sebelumnya"
         }
 
-    sql_update = "UPDATE transaksi SET status_pembayaran = %s WHERE no_pesanan = %s"
+    sql_update = "UPDATE transaksi SET status_pembayaran = %gits WHERE no_pesanan = %s"
     kursor.execute(sql_update, ("Lunas", no_pesanan))
     
     db.commit()
