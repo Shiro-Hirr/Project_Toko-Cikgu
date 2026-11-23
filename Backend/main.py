@@ -7,6 +7,11 @@ from pydantic import BaseModel, Field
 import bcrypt
 import jwt
 from datetime import datetime, timedelta
+from typing import Optional
+import os
+import shutil
+from fastapi import File, UploadFile
+from fastapi.staticfiles import StaticFiles
 #IMPORT PROT AN
 
 #DECLARE PARAM & FUNCTION
@@ -27,6 +32,14 @@ def verif_tiket(kredensial : HTTPAuthorizationCredentials = Depends(security_bea
         raise HTTPException(status_code=401, detail="Tiket Sudah Kadaluarsa")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Tiket Palsu atau Rusak")
+
+def verif_admin(payload: dict = Depends(verif_tiket)):
+    jabatan = payload.get("role")
+
+    if jabatan != "admin":
+        raise HTTPException(status_code=403, detail="Akses ditolak! Anda bukan Admin.")
+    
+    return payload
     
 def buat_jwt(data_user : dict):
     data_encode = data_user.copy()
@@ -35,14 +48,14 @@ def buat_jwt(data_user : dict):
     tiket = jwt.encode(data_encode, SECRET_KEY, algorithm=ALGORITHM)
     return tiket
 
-def buat_nopesanan():
+def buat_nopesanan(kursor):
     waktu = datetime.now()
     urutan = 0
     tgl_sekarang = waktu.strftime("%Y%m%d")
     pola = f"TRX-{tgl_sekarang}-%"
     sql_cek = "select no_pesanan from transaksi where no_pesanan like %s order by id desc limit 1"
     kursor.execute(sql_cek,(pola,))
-    tgl_akhir = kursor.fethone()
+    tgl_akhir = kursor.fetchone()
     if not tgl_akhir:
         urutan = 1
     else :
@@ -69,6 +82,11 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+folder_tujuan = "static/images"
+if not os.path.exists(folder_tujuan):
+        os.makedirs(folder_tujuan)
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
 def buka_koneksi():
     koneksi = mysql.connector.connect(
         host="localhost",
@@ -82,9 +100,9 @@ def buka_koneksi():
 
 #PYDANTIC CLASS
 class ProdukBaru(BaseModel):
-    nama : str
-    harga : int
-    stok : int
+    nama : Optional[str] = None
+    harga : Optional[int] = None
+    stok : Optional[int] = None
 
 class UserRegister(BaseModel):
     nama : str
@@ -109,18 +127,25 @@ class Checkout(BaseModel):
 
 #ENDPOINT
 @app.get("/api/products")
-def getAllProduk():
+def getAllProduk(search: Optional[str] = None):
     db = buka_koneksi()
     kursor = db.cursor(dictionary=True)
-    kursor.execute("select * from produk")
+
+    if search is not None:
+        sql_search = "select * from produk where nama_produk like %s"
+        cari = f"%{search}%"
+        kursor.execute(sql_search, (cari,))
+    else:
+        kursor.execute("select * from produk")
+
     hasil = kursor.fetchall()
     kursor.close()
     db.close()
 
-    return {"status" : "berhasil", "data" : hasil}
+    return {"status" : "berhasil", "jumlah_ditemukan" : len(hasil) ,"data" : hasil}
 
 @app.post("/api/products")
-def addProduk(data : ProdukBaru):
+def addProduk(data : ProdukBaru, admin : dict=Depends(verif_admin)):
     db = buka_koneksi()
     kursor = db.cursor()
     sql = "insert into produk (nama_produk, harga, stok) values (%s,%s,%s)"
@@ -133,11 +158,24 @@ def addProduk(data : ProdukBaru):
     return {"status" : "berhasil", "pesan" : f"produk {data.nama} berhasil ditambahkan"}
 
 @app.put("/api/products/{id_produk}")
-def updateProduk(id_produk : int, data : ProdukBaru):
+def updateProduk(id_produk : int, data : ProdukBaru, admin : dict=Depends(verif_admin)):
     db = buka_koneksi()
-    kursor = db.cursor()
+    kursor = db.cursor(dictionary=True)
+
+    kursor.execute("select * from produk where id=%s", (id_produk,))
+    produk_lama = kursor.fetchone()
+
+    if not produk_lama:
+        kursor.close()
+        db.close()
+        raise HTTPException(status_code=404, detail="Produk tidak ditemukan")
+
+    nama_baru = data.nama if data.nama is not None else produk_lama["nama_produk"]
+    harga_baru = data.harga if data.harga is not None else produk_lama["harga"]
+    stok_baru = data.stok if data.stok is not None else produk_lama["stok"]
+
     sql = "update produk set nama_produk=%s, harga=%s, stok=%s where id=%s"
-    values = (data.nama,data.harga,data.stok,id_produk)
+    values = (nama_baru,harga_baru,stok_baru,id_produk)
     kursor.execute(sql, values)
     db.commit()
     if kursor.rowcount == 0:
@@ -190,7 +228,7 @@ def userLogin(data : UserLogin):
     if not pw_benar:
         raise HTTPException(status_code=401, detail="Email atau Password Salah!")
 
-    user_identitas = {"sub" : user["email"], "id" : user["id"]}
+    user_identitas = {"sub" : user["email"], "id" : user["id"], "role" : user["role"]}
     tiket_jwt = buat_jwt(user_identitas)
 
     return {"status" : "berhasil",
@@ -223,8 +261,8 @@ def addKeranjang(data : ItemKeranjang, user : dict = Depends(verif_tiket)):
         db.close()
         raise HTTPException(status_code=404, detail="Produk Tidak Ditemukan")
 
-    sql_cek_insert = "select * from keranjang where id_produk = %s"
-    kursor.execute(sql_cek_insert,(data.id_produk,))
+    sql_cek_insert = "select * from keranjang where id_produk = %s and id_pengguna=%s"
+    kursor.execute(sql_cek_insert,(data.id_produk,id_user))
     keranjang_ada = kursor.fetchone()
 
     if not keranjang_ada:
@@ -281,7 +319,7 @@ def deleteKeranjang(id_keranjang : int, user : dict = Depends(verif_tiket)):
     return {"status" : "berhasil", "pesan" : f"barang di keranjang {id_keranjang} berhasil dihapus dari keranjang"}
 
 @app.post("/api/checkout")
-def Checkout(data : Checkout, user : dict = Depends(verif_tiket)):
+def checkout(data : Checkout, user : dict = Depends(verif_tiket)):
     id_user = user['id']
     db = buka_koneksi()
     kursor = db.cursor(dictionary=True)
@@ -309,7 +347,7 @@ def Checkout(data : Checkout, user : dict = Depends(verif_tiket)):
         total_harga += i["subtotal"]
 
     sql_insert = "insert into transaksi(no_pesanan, id_pengguna, total_harga, ongkir, diskon, total_akhir, metode_bayar, alamat_kirim) values (%s,%s,%s,%s,%s,%s,%s,%s)"
-    values = (buat_nopesanan, id_user, total_harga, data.ongkir, data.diskon, (total_harga-data.diskon+data.ongkir), data.metode, data.alamat)
+    values = (buat_nopesanan(kursor), id_user, total_harga, data.ongkir, data.diskon, (total_harga-data.diskon+data.ongkir), data.metode, data.alamat)
     kursor.execute(sql_insert, values)
     id_pesanan = kursor.lastrowid
 
@@ -321,14 +359,113 @@ def Checkout(data : Checkout, user : dict = Depends(verif_tiket)):
         sql_update = "update produk set stok = stok - %s where id =%s"
         kursor.execute(sql_update,(i["jumlah"],i["id_produk"]))
 
-    sql_delete = "delete from keranjang where id =%s"
-    kursor.execute(sql_delete,(i["id_keranjang"],))
+    sql_delete = "delete from keranjang where id_pengguna =%s"
+    kursor.execute(sql_delete,(id_user,))
     db.commit()
 
     kursor.close()
     db.close()
     return {"status" : "berhasil", "pesan" : "Produk di keranjang anda berhasil di checkout"}
 
+@app.get("/api/pesanan")
+def historyTransaksi(user : dict = Depends(verif_tiket)):
+    id_user = user['id']
+    db = buka_koneksi()
+    kursor = db.cursor(dictionary=True)
+
+    sql_get = "select * from transaksi where id_pengguna=%s order by id desc"
+    kursor.execute(sql_get,(id_user,))
+    daftar_pesanan = kursor.fetchall()
+
+    if not daftar_pesanan:
+        kursor.close()
+        db.close()
+        return {"status" : "berhasil", "pesan" : "belum ada riwayat pesanan", "data" : []}
+
+    hasil_akhir = []
+    for pesanan in daftar_pesanan:
+        sql_detail= "select p.nama_produk, d.kuantitas, d.harga from detail_transaksi d inner join produk p on d.id_produk = p.id where d.id_transaksi=%s"
+        kursor.execute(sql_detail,(pesanan["id"],))
+        detail = kursor.fetchall()
+        pesanan["detail_barang"] = detail
+        hasil_akhir.append(pesanan)
+    kursor.close()
+    db.close()
+    return{
+        "status" : "berhasil",
+        "pesan" : "berhsail memuat riwayat pesanan",
+        "data" : hasil_akhir
+    }
+
+@app.put("/api/pesanan/{no_pesanan}/bayar")
+def bayar_pesanan(no_pesanan: str, user: dict = Depends(verif_tiket)):
+    id_user = user['id']
+    db = buka_koneksi()
+    kursor = db.cursor(dictionary=True)
+
+    sql_cek = "SELECT * FROM transaksi WHERE no_pesanan = %s AND id_pengguna = %s"
+    kursor.execute(sql_cek, (no_pesanan, id_user))
+    transaksi = kursor.fetchone()
+
+    if not transaksi:
+        kursor.close()
+        db.close()
+        raise HTTPException(status_code=404, detail="Pesanan tidak ditemukan atau bukan milik Anda")
+
+    if transaksi["status_pembayaran"] == "Lunas":
+        kursor.close()
+        db.close()
+        return {
+            "status": "berhasil", 
+            "pesan": "Pesanan ini sudah dibayar sebelumnya"
+        }
+
+    sql_update = "UPDATE transaksi SET status_pembayaran = %s WHERE no_pesanan = %s"
+    kursor.execute(sql_update, ("Lunas", no_pesanan))
+    
+    db.commit()
+    kursor.close()
+    db.close()
+
+    return {
+        "status": "berhasil",
+        "pesan": f"Pembayaran untuk pesanan {no_pesanan} berhasil dikonfirmasi"
+    }
+
+@app.post("/api/products/{id_produk}/upload")
+def upload_gambar_produk(id_produk: int, file: UploadFile = File(...), admin: dict = Depends(verif_admin)):
+    db = buka_koneksi()
+    kursor = db.cursor(dictionary=True)
+    kursor.execute("SELECT * FROM produk WHERE id = %s", (id_produk,))
+    produk = kursor.fetchone()
+
+    if not produk:
+        kursor.close()
+        db.close()
+        raise HTTPException(status_code=404, detail="Produk tidak ditemukan")
+
+    
+
+    nama_file_baru = f"{id_produk}_{file.filename}"
+    lokasi_simpan = os.path.join(folder_tujuan, nama_file_baru)
+
+    with open(lokasi_simpan, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+
+    url_gambar = f"/static/images/{nama_file_baru}"
+    
+    sql_update = "UPDATE produk SET image_url = %s WHERE id = %s"
+    kursor.execute(sql_update, (url_gambar, id_produk))
+    db.commit()
+
+    kursor.close()
+    db.close()
+
+    return {
+        "status": "berhasil",
+        "pesan": f"Gambar untuk produk {produk['nama_produk']} berhasil diupload",
+        "url_gambar": url_gambar
+    }
 
 
 #ENDPOINT
