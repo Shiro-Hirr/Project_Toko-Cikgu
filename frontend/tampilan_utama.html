@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toko Cikgu</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Poppins:wght@400;500;600&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: #FAF9EE;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .home-header {
+      background-color: #3E6652;
+      color: #FFFFFF;
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .home-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .home-brand-icon {
+      width: 44px;
+      height: 44px;
+      background-color: #FFFFFF;
+      color: #3E6652;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .home-hero {
+      flex: 1;
+      background-image: url('gambar.jpeg');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 72px;
+      padding: 40px 24px;
+      flex-wrap: wrap;
+    }
+
+    .portal-card {
+      width: 245px;
+      height: 265px;
+      border-radius: 26px;
+      border: 6px solid #2B2B2B;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .portal-purple {
+      background-color: rgba(107, 91, 130, 0.85);
+    }
+
+    .portal-green {
+      background-color: rgba(121, 170, 148, 0.85);
+    }
+
+    .portal-inner {
+      background-color: rgba(255, 255, 255, 0.42);
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+    }
+
+    .portal-icon {
+      width: 44px;
+      height: 44px;
+      background-color: #FFFFFF;
+      color: #2B2B2B;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      font-size: 20px;
+    }
+
+    .portal-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: #FAF9EE;
+      -webkit-text-stroke: 1.5px #2B2B2B;
+      line-height: 1.15;
+    }
+
+    .home-footer {
+      background-color: #3E334E;
+      color: #FFFFFF;
+      min-height: 68px;
+      padding: 14px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <header class="home-header">
+    <div class="home-brand">
+      <div class="home-brand-icon">🛒</div>
+      <span>Toko Cikgu</span>
+    </div>
+  </header>
+
+  <main class="home-hero">
+    <a href="butik-cjdw.html" class="portal-card portal-purple">
+      <div class="portal-inner">
+        <div class="portal-icon">🛒</div>
+        <div class="portal-title">Butik<br>CJDW</div>
+      </div>
+    </a>
+
+    <a href="keudai-cikgu.html" class="portal-card portal-green">
+      <div class="portal-inner">
+        <div class="portal-icon">🛒</div>
+        <div class="portal-title">Keudai<br>Cikgu</div>
+      </div>
+    </a>
+  </main>
+
+  <footer class="home-footer">
+    <p>Toko dengan produk kaya manfaat dan berguna, tunggu apa lagi? beli sekarang!</p>
+    <p>@TokoCikgu</p>
+  </footer>
+</body>
+</html>
