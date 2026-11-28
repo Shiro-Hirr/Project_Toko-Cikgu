@@ -90,10 +90,11 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 def buka_koneksi():
     koneksi = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="",
-        database="projek_pkk"
+        host=os.getenv("DB_HOST", "localhost"),
+        port=int(os.getenv("DB_PORT", 3306)),
+        user=os.getenv("DB_USER", "root"),
+        password=os.getenv("DB_PASSWORD", ""),
+        database=os.getenv("DB_NAME", "projek_pkk")
     )
     return koneksi
 #DECLARE PARAM & FUNCTION
