@@ -96,15 +96,26 @@ os.makedirs(folder_tujuan, exist_ok=True)
 
 @app.get("/static/images/{nama_file}")
 def ambil_gambar_produk(nama_file: str):
-    path_repo = os.path.join(BASE_DIR, "static", "images", nama_file)
-    path_tmp = os.path.join("/tmp", "static", "images", nama_file)
+    dir_repo = os.path.join(BASE_DIR, "static", "images")
+    dir_tmp = os.path.join("/tmp", "static", "images")
+
+    path_repo = os.path.join(dir_repo, nama_file)
+    path_tmp = os.path.join(dir_tmp, nama_file)
 
     if os.path.exists(path_repo):
         return FileResponse(path_repo)
     if os.path.exists(path_tmp):
         return FileResponse(path_tmp)
 
-    raise HTTPException(status_code=404, detail="Gambar tidak ditemukan")
+    isi_repo = os.listdir(dir_repo) if os.path.exists(dir_repo) else "folder_tidak_ada"
+    raise HTTPException(
+        status_code=404,
+        detail={
+            "pesan": "Gambar tidak ditemukan",
+            "dicari": nama_file,
+            "isi_folder_server": isi_repo
+        }
+    )
 
 def buka_koneksi():
     koneksi = mysql.connector.connect(
