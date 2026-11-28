@@ -3,38 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Produk Madu</title>
+  <title>Detail Produk - Keudai Cikgu</title>
   <link rel="stylesheet" href="../css/keudai.css">
 </head>
 <body>
   <header class="topbar-green">
     <div class="brand-title">
-      <a href="keudai-cikgu.html">←</a>
-      <span>Produk Madu</span>
+      <a href="keudai.html">←</a>
+      <span id="header-nama-produk">Detail Produk</span>
     </div>
     <div class="nav-actions">
-      <a href="pusat-bantuan.html" class="icon-circle">?</a>
+      <a href="../pages/bantuan.html" class="icon-circle">?</a>
     </div>
   </header>
 
   <main class="container">
     <div class="detail-layout">
-      <div class="detail-box-green">
-        <img src="madu.png" alt="MADU MURNI 100%">
+      <div class="detail-box-green" style="overflow: hidden;">
+        <img id="detail-foto" src="" alt="Foto Produk" style="width: 100%; height: 100%; object-fit: cover;">
       </div>
       <div class="detail-content">
-        <h2 class="text-green">MADU MURNI 100%</h2>
-        <div class="detail-price text-green">Rp 45.000</div>
-        <div class="detail-stock text-green">STOK: 15</div>
-        <p class="detail-desc text-green">
-          Madu murni 100% diambil langsung dari sumbernya. keaslian madu yang langsung diambil dari sumbernya memberikan cita rasa yang khas. Bermanfaat meningkatkan sistem kekebalan tubuh dan sumber energi alami berkat kandungan antioksidan, vitamin, serta gula alaminya.
+        <div class="detail-sub text-green">Keudai Cikgu</div>
+        <h2 id="detail-nama" class="text-green">Memuat produk...</h2>
+        <div id="detail-harga" class="detail-price text-green">Rp 0</div>
+        <div id="detail-stok" class="detail-stock text-green">STOK: -</div>
+        <p id="detail-deskripsi" class="detail-desc text-green">
+          Memuat keterangan produk...
         </p>
-        <div class="detail-bottom">
+
+        <div style="display: flex; align-items: center; gap: 10px; margin: 16px 0;">
+          <span class="text-green" style="font-weight: 600;">Jumlah:</span>
+          <button type="button" id="btn-kurang" style="width: 32px; height: 32px; border-radius: 50%; border: 2px solid #3E6652; background: #fff; color: #3E6652; font-weight: 700; cursor: pointer;">-</button>
+          <input type="number" id="qty-nilai" value="1" min="1" class="text-green" 
+                 style="width: 58px; height: 34px; border-radius: 16px; border: 2px solid #3E6652; background: #FFFFFF; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 15px; text-align: center; outline: none;">
+          <button type="button" id="btn-tambah" style="width: 32px; height: 32px; border-radius: 50%; border: 2px solid #3E6652; background: #3E6652; color: #fff; font-weight: 700; cursor: pointer;">+</button>
+        </div>
+
+        <div class="detail-bottom" style="flex-wrap: wrap; gap: 12px;">
           <div class="rating-stars">★★★★★ 5.0</div>
-          <a href="data-pembeli-keudai.html" class="btn-pill-green">Beli Sekarang</a>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" id="btn-tambah-keranjang" 
+                    style="padding: 10px 22px; border-radius: 999px; border: 2px solid #3E6652; background: #FAF9EE; color: #3E6652; font-family: 'Fredoka', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer;">
+              + Keranjang
+            </button>
+            <button type="button" id="btn-beli-sekarang" class="btn-pill-green" style="border: none; cursor: pointer;">
+              Beli Sekarang
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/detail.js"></script>
 </body>
 </html>

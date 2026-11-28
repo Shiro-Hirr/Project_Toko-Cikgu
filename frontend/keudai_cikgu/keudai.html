@@ -3,92 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Keudai Cikgu</title>
+  <title>Keudai Cikgu - Toko Cikgu</title>
   <link rel="stylesheet" href="../css/keudai.css">
 </head>
 <body>
   <header class="topbar-green">
     <div class="brand-title">
-      <a href="index.html">←</a>
+      <a href="../index.html">←</a>
       <span>Keudai Cikgu</span>
     </div>
     <div class="nav-actions">
       <div class="search-box">
         <span>🔍</span>
-        <input type="text" placeholder="Cari Produk...">
+        <input type="text" id="input-search" placeholder="Cari Produk...">
       </div>
-      <a href="pusat-bantuan.html" class="icon-circle">?</a>
+      <a href="checkout_keudai.html" class="icon-circle" title="Keranjang & Checkout" style="position: relative;">
+        🛒
+        <span id="cart-badge" style="display: none; position: absolute; top: -6px; right: -6px; background: #F4C44E; color: #2B2B2B; font-size: 11px; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; align-items: center; justify-content: center;">0</span>
+      </a>
+      <a href="../pages/bantuan.html" class="icon-circle">?</a>
     </div>
   </header>
 
   <main class="container">
     <section class="store-banner banner-green">
       <div class="banner-badge">Produk<br>Terbaik</div>
-      <div class="banner-cards">
-        <a href="detail-keudai.html" class="mini-card mini-card-green">
-          <img src="black-garlic.png" alt="black garlic">
-          <div class="mini-card-footer-green">black garlic<br>Rp 35.000</div>
-        </a>
-        <a href="detail-keudai.html" class="mini-card mini-card-green">
-          <img src="madu.png" alt="Madu">
-          <div class="mini-card-footer-green">Madu<br>Rp 45.000</div>
-        </a>
+      <div id="banner-best-products" class="banner-cards">
+        <!-- Diisi otomatis 2 produk dari database -->
       </div>
       <div class="banner-slogan">HARGA<br>TERJANGKAU<br>DAN KAYA<br>MANFAAT!</div>
     </section>
 
     <section class="promo-row">
       <div class="promo-text-green">Produk<br>Baru</div>
-      <div class="promo-highlight">
-        <a href="detail-keudai.html" class="mini-card mini-card-green">
-          <img src="cengkih.png" alt="Cengkih">
-          <div class="mini-card-footer-green">Cengkih<br>Rp 10.000</div>
-        </a>
-        <p class="promo-desc">Sehatkan tubuhmu dengan konsumsi Cengkih, yang memiliki sejuta manfaat!</p>
+      <div id="promo-new-product" class="promo-highlight">
+        <!-- Diisi otomatis produk terbaru dari database -->
       </div>
     </section>
 
-    <section class="product-grid">
-      <a href="detail-keudai.html" class="product-card-green">
-        <div class="product-img-wrap">
-          <img src="black-garlic.png" alt="Black Garlic">
-        </div>
-        <div class="product-info-green">
-          <h4>Black Garlic</h4>
-          <p>Rp 35.000</p>
-        </div>
-      </a>
-
-      <a href="detail-keudai.html" class="product-card-green">
-        <div class="product-img-wrap">
-          <img src="madu.png" alt="Madu">
-        </div>
-        <div class="product-info-green">
-          <h4>Madu</h4>
-          <p>Rp 45.000</p>
-        </div>
-      </a>
-
-      <a href="detail-keudai.html" class="product-card-green">
-        <div class="product-img-wrap">
-          <img src="teh-racikan.png" alt="Teh racikan">
-        </div>
-        <div class="product-info-green">
-          <h4>Teh racikan</h4>
-          <p>Rp 25.000</p>
-        </div>
-      </a>
-
-      <a href="detail-keudai.html" class="product-card-green">
-        <div class="product-img-wrap">
-          <img src="cengkih.png" alt="Cengkih">
-        </div>
-        <div class="product-info-green">
-          <h4>Cengkih</h4>
-          <p>Rp 10.000</p>
-        </div>
-      </a>
+    <section id="katalog-produk" data-kategori="Keudai" class="product-grid">
+      <p>Memuat katalog Keudai Cikgu...</p>
     </section>
+
+    <div id="pagination-container" style="display: flex; justify-content: center; align-items: center; gap: 12px; margin: 28px 0;"></div>
   </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/produk.js"></script>
 </body>
 </html>

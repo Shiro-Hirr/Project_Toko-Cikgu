@@ -1081,3 +1081,10 @@ a {
   border-bottom: 1px solid #D7D29D;
   font-size: 14px;
 }
+
+.product-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}

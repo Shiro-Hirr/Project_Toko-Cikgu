@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>STOK BARANG</title>
+  <title>Stok Barang - Admin Toko Cikgu</title>
   <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
   <header class="topbar-admin">
     <div class="brand-title">
-      <a href="admin-produk.html">←</a>
+      <a href="produk.html">←</a>
     </div>
     <div class="nav-actions">
-      <a href="pusat-bantuan.html" class="icon-circle">?</a>
+      <a href="../pages/bantuan.html" class="icon-circle">?</a>
     </div>
   </header>
 
@@ -21,27 +21,27 @@
 
     <div class="stock-summary-box">
       <div>
-        <h3 style="font-family: 'Fredoka', sans-serif; margin-bottom: 12px;">PRODUK HERBAL</h3>
-        <div class="stock-row"><span>Teh Racikan</span><span>: 26×</span></div>
-        <div class="stock-row"><span>Madu Murni</span><span>: 15×</span></div>
-        <div class="stock-row"><span>Black Garlic</span><span>: 38×</span></div>
-        <div class="stock-row"><span>Cengkih</span><span>: 29×</span></div>
+        <h3 style="font-family: 'Fredoka', sans-serif; margin-bottom: 12px;">PRODUK HERBAL (KEUDAI)</h3>
+        <div id="stok-herbal-list">
+          <p style="font-size: 14px; color: #666;">Memuat stok herbal...</p>
+        </div>
       </div>
 
       <div>
-        <h3 style="font-family: 'Fredoka', sans-serif; margin-bottom: 12px;">PRODUK BUTIK</h3>
-        <div class="stock-row"><span>Tas Rajut</span><span>: 36×</span></div>
-        <div class="stock-row"><span>Kancing Putar</span><span>: 40×</span></div>
-        <div class="stock-row"><span>Benang Rajut</span><span>: 34×</span></div>
-        <div class="stock-row"><span>Aksesoris Kancing</span><span>: 33×</span></div>
+        <h3 style="font-family: 'Fredoka', sans-serif; margin-bottom: 12px;">PRODUK BUTIK (CJDW)</h3>
+        <div id="stok-butik-list">
+          <p style="font-size: 14px; color: #666;">Memuat stok butik...</p>
+        </div>
       </div>
     </div>
 
     <div style="display: flex; gap: 16px; justify-content: flex-end; flex-wrap: wrap;">
-      <a href="admin-tambah-stok.html" class="btn-yellow" style="margin-top: 0;">TAMBAH STOK</a>
-      <a href="admin-tambah-produk.html" class="btn-yellow" style="margin-top: 0;">TAMBAH PRODUK</a>
-      <a href="admin-data-pembeli.html" class="btn-pill-green">DATA PEMBELI</a>
+      <a href="tambahStok.html" class="btn-yellow" style="margin-top: 0;">TAMBAH STOK</a>
+      <a href="tambahProduk.html" class="btn-yellow" style="margin-top: 0;">TAMBAH PRODUK</a>
     </div>
   </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/admin.js"></script>
 </body>
 </html>

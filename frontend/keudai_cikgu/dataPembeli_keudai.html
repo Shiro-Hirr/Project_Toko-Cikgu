@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Isi Data Pembeli</title>
+  <title>Isi Data Pembeli - Keudai Cikgu</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Poppins:ital,wght@0,400;0,600;0,700;1,400&display=swap');
 
@@ -156,14 +156,14 @@
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <a href="detail-keudai.html" class="back-arrow">←</a>
+      <a href="keudai.html" class="back-arrow">←</a>
       <span class="topbar-title">Isi Data Pembeli</span>
     </div>
-    <a href="pusat-bantuan.html" class="help-btn">?</a>
+    <a href="../pages/bantuan.html" class="help-btn">?</a>
   </header>
 
   <main class="main-content">
-    <form action="checkout-keudai.html">
+    <form id="form-data-pembeli">
       <div class="field-group">
         <label for="email" class="field-label">Email:</label>
         <input id="email" type="email" class="field-input" placeholder="Masukkan Email..." required>
@@ -175,7 +175,7 @@
       </div>
 
       <div class="field-group">
-        <label for="telpon" class="field-label">No. Telpon</label>
+        <label for="telpon" class="field-label">No. Telpon:</label>
         <input id="telpon" type="tel" class="field-input" placeholder="Masukkan Nomor Telpon..." required>
       </div>
 
@@ -193,5 +193,8 @@
       </div>
     </form>
   </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/transaksi.js"></script>
 </body>
 </html>

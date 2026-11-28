@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PUSAT BANTUAN</title>
+  <title>Pusat Bantuan - Toko Cikgu</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Poppins:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap');
 
     * {
       box-sizing: border-box;
@@ -15,7 +15,7 @@
 
     body {
       font-family: 'Poppins', sans-serif;
-      background-color: #F7F7EC;
+      background-color: #FAF9EE;
       color: #2B2B2B;
       min-height: 100vh;
       display: flex;
@@ -27,135 +27,422 @@
       color: inherit;
     }
 
-    .help-header {
-      background-color: #FAF9EE;
-      border-bottom-left-radius: 36px;
-      border-bottom-right-radius: 36px;
-      padding: 26px 24px 30px;
-      text-align: center;
-      box-shadow: 0 8px 14px rgba(0, 0, 0, 0.12);
+    /* Topbar */
+    .topbar {
+      background-color: #3E6652;
+      color: #FAF9EE;
+      height: 64px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background-color 0.2s ease;
     }
 
-    .help-header h1 {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 36px;
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      font-size: 28px;
       font-weight: 700;
-      color: #3E334E;
-      letter-spacing: 0.5px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      border-radius: 12px;
+      transition: background-color 0.15s ease;
     }
 
-    .help-main {
+    .back-btn:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .topbar-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .home-pill {
+      background-color: rgba(255, 255, 255, 0.18);
+      color: #FAF9EE;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .home-pill:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Konten Utama */
+    .main-container {
       flex: 1;
       width: 100%;
-      max-width: 980px;
+      max-width: 820px;
       margin: 0 auto;
-      padding: 46px 24px 56px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      padding: 28px 24px 48px;
     }
 
-    .search-pill {
+    .hero-banner {
+      background-color: #DFECE6;
+      border: 2.5px solid #3E6652;
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .hero-banner h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 26px;
+      color: #3E6652;
+      margin-bottom: 6px;
+    }
+
+    .hero-banner p {
+      font-size: 14px;
+      color: #4A6356;
+      margin-bottom: 16px;
+    }
+
+    .search-help {
       width: 100%;
-      max-width: 490px;
+      max-width: 480px;
+      margin: 0 auto;
       background-color: #FFFFFF;
-      border: 2.5px solid #4A4A4A;
-      border-radius: 30px;
+      border: 2px solid #3E6652;
+      border-radius: 999px;
       padding: 10px 20px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 52px;
+      gap: 10px;
     }
 
-    .search-icon {
-      font-size: 20px;
-      color: #4A4A4A;
-      line-height: 1;
-    }
-
-    .search-pill input {
+    .search-help input {
       width: 100%;
       border: none;
       outline: none;
-      background: transparent;
       font-family: 'Poppins', sans-serif;
-      font-size: 16px;
-      font-style: italic;
-      color: #4A4A4A;
+      font-size: 14px;
+      color: #2B2B2B;
+      background: transparent;
     }
 
-    .search-pill input::placeholder {
-      color: #7A7A7A;
-      font-style: italic;
-    }
-
-    .cards-row {
-      width: 100%;
+    /* Kategori Panduan */
+    .section-heading {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 20px;
+      margin: 24px 0 12px;
       display: flex;
-      align-items: stretch;
-      justify-content: center;
-      gap: 54px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .heading-green {
+      color: #3E6652;
+    }
+
+    .heading-purple {
+      color: #6B5B82;
+    }
+
+    /* Kartu FAQ Akordeon */
+    .faq-item {
+      background-color: #FFFFFF;
+      border: 2px solid #E5E7EB;
+      border-radius: 18px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .faq-item[open] {
+      border-color: #3E6652;
+    }
+
+    .faq-item.purple-theme[open] {
+      border-color: #6B5B82;
+    }
+
+    .faq-question {
+      list-style: none;
+      padding: 15px 20px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .faq-question::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-arrow {
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform 0.2s ease;
+    }
+
+    .faq-item[open] .faq-arrow {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      padding: 0 20px 16px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #4B5563;
+      border-top: 1px dashed #E5E7EB;
+      padding-top: 12px;
+    }
+
+    .faq-answer ol, .faq-answer ul {
+      padding-left: 20px;
+      margin-top: 6px;
+    }
+
+    .faq-answer li {
+      margin-bottom: 4px;
+    }
+
+    /* Kotak Kontak */
+    .contact-card {
+      margin-top: 28px;
+      background-color: #EAE4F2;
+      border: 2.5px solid #6B5B82;
+      border-radius: 22px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
       flex-wrap: wrap;
     }
 
-    .help-card {
-      width: 245px;
-      height: 170px;
-      background-color: #F6F5DC;
-      border-radius: 26px;
-      padding: 20px 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+    .contact-card h3 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 20px;
+      color: #3E334E;
+      margin-bottom: 4px;
+    }
+
+    .contact-card p {
+      font-size: 13px;
+      color: #4D425E;
+    }
+
+    .btn-back-prev {
+      background-color: #F4C44E;
+      color: #2B2B2B;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .empty-search {
+      display: none;
       text-align: center;
-      box-shadow: 0 10px 16px rgba(0, 0, 0, 0.16);
-    }
-
-    .card-icon {
-      font-size: 46px;
-      line-height: 1;
-      margin-bottom: 12px;
-      color: #1F1F1F;
-    }
-
-    .card-label {
-      font-family: 'Poppins', sans-serif;
-      font-size: 17px;
-      font-weight: 500;
-      color: #1F1F1F;
-      line-height: 1.35;
+      padding: 24px;
+      color: #6B7280;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
-  <header class="help-header">
-    <h1>PUSAT BANTUAN</h1>
+  <header id="help-topbar" class="topbar">
+    <div class="topbar-left">
+      <a href="../index.html" id="btn-kembali-asal" class="back-btn" title="Kembali ke halaman sebelumnya">←</a>
+      <span class="topbar-title">Pusat Bantuan</span>
+    </div>
+    <a href="../index.html" class="home-pill">Beranda</a>
   </header>
 
-  <main class="help-main">
-    <div class="search-pill">
-      <span class="search-icon">🔍</span>
-      <input type="text" placeholder="Cari bantuan atau topik...">
+  <main class="main-container">
+    <section class="hero-banner" id="help-hero">
+      <h1>Ada yang bisa kami bantu?</h1>
+      <p>Temukan panduan berbelanja di Keudai Cikgu, Butik CJDW, maupun pengelolaan toko.</p>
+      <div class="search-help">
+        <span>🔍</span>
+        <input type="text" id="input-cari-bantuan" placeholder="Ketik kata kunci (misal: QRIS, keranjang, stok)...">
+      </div>
+    </section>
+
+    <div id="empty-search-msg" class="empty-search">
+      Tidak ditemukan panduan yang cocok dengan kata kunci tersebut.
     </div>
 
-    <div class="cards-row">
-      <a href="#" class="help-card">
-        <div class="card-icon">💬</div>
-        <div class="card-label">Chat dengan admin</div>
-      </a>
+    <!-- BAGIAN 1: PANDUAN PEMBELI -->
+    <div class="faq-group">
+      <h2 class="section-heading heading-green">🛍️ Panduan Pembeli</h2>
 
-      <a href="#" class="help-card">
-        <div class="card-icon">?</div>
-        <div class="card-label">FAQ &amp; ARTIKEL</div>
-      </a>
+      <details class="faq-item" open>
+        <summary class="faq-question">
+          <span>Apa perbedaan tombol "+ Keranjang" dan "Beli Sekarang"?</span>
+          <span class="faq-arrow">▼</span>
+        </summary>
+        <div class="faq-answer">
+          <ul>
+            <li><strong>+ Keranjang:</strong> Menyimpan produk ke keranjang belanja Anda lalu mengembalikan Anda ke halaman katalog untuk memilih produk lainnya.</li>
+            <li><strong>Beli Sekarang:</strong> Langsung membawa <strong>hanya produk yang dipilih</strong> ke halaman pengisian data penerima dan checkout.</li>
+          </ul>
+        </div>
+      </details>
 
-      <a href="#" class="help-card">
-        <div class="card-icon">💳</div>
-        <div class="card-label">Pembayaran &amp;<br>Refund</div>
-      </a>
+      <details class="faq-item">
+        <summary class="faq-question">
+          <span>Bagaimana cara menggabungkan produk Keudai Cikgu dan Butik CJDW saat checkout?</span>
+          <span class="faq-arrow">▼</span>
+        </summary>
+        <div class="faq-answer">
+          Masukkan beberapa produk ke keranjang dari masing-masing toko, lalu klik ikon keranjang (🛒) di pojok kanan atas katalog. Pada halaman checkout, produk akan dikelompokkan otomatis dalam <strong>Box Hijau (Keudai Cikgu)</strong> dan <strong>Box Ungu (Butik CJDW)</strong>, dan Anda tetap bisa memilih atau mengeluarkan item sebelum membayar.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-question">
+          <span>Mengapa Nama, No. Telepon, dan Alamat terisi otomatis saat mengetik email?</span>
+          <span class="faq-arrow">▼</span>
+        </summary>
+        <div class="faq-answer">
+          Sistem menyimpan nomor telepon dan alamat Anda pada <strong>pembelian pertama</strong>. Pada transaksi berikutnya, cukup masukkan email terdaftar Anda dan data penerima akan terisi otomatis untuk mempercepat proses checkout.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-question">
+          <span>Bagaimana cara menyelesaikan pembayaran QRIS dan mengecek status pesanan?</span>
+          <span class="faq-arrow">▼</span>
+        </summary>
+        <div class="faq-answer">
+          Setelah menekan tombol <strong>Bayar Sekarang</strong>, pindai kode QRIS yang muncul lalu tekan tombol konfirmasi pembayaran. Anda dapat mengecek riwayat dan status pembayaran (<em>Menunggu</em> atau <em>Lunas</em>) kapan saja melalui tombol <strong>Pesanan Saya</strong> di halaman utama.
+        </div>
+      </details>
     </div>
+
+    <!-- BAGIAN 2: PANDUAN ADMIN -->
+    <div class="faq-group">
+      <h2 class="section-heading heading-purple">⚙️ Panduan Admin Toko</h2>
+
+      <details class="faq-item purple-theme">
+        <summary class="faq-question">
+          <span>Bagaimana cara menambah, mengubah harga, atau menghapus produk?</span>
+          <span class="faq-arrow">▼</span>
+        </summary>
+        <div class="faq-answer">
+          Masuk ke <strong>Dashboard Admin</strong> dari halaman utama:
+          <ol>
+            <li>Klik <strong>Kelola Produk</strong> lalu klik <strong>+ Tambah Produk</strong> untuk mengunggah produk baru beserta kategori (<em>Keudai</em> atau <em>CJDW</em>).</li>
+            <li>Klik langsung pada kartu produk mana pun di halaman <strong>Produk</strong> atau <strong>Kategori</strong> untuk membuka jendela edit harga, stok, deskripsi, atau menghapus produk.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="faq-item purple-theme">
+        <summary class="faq-question">
+          <span>Di mana tempat melihat ringkasan stok dan data transaksi pembeli?</span>
+          <span class="faq-arrow">▼</span>
+        </summary>
+        <div class="faq-answer">
+          Klik tombol <strong>Kelola Stok</strong> di Dashboard Admin untuk membuka ringkasan stok Herbal dan Butik. Dari halaman tersebut tersedia tombol pintasan menuju <strong>Tambah Stok</strong> cepat maupun tabel <strong>Data Pembeli</strong>.
+        </div>
+      </details>
+    </div>
+
+    <!-- KONTAK & KEMBALI -->
+    <section class="contact-card">
+      <div>
+        <h3>Masih butuh bantuan langsung?</h3>
+        <p>Hubungi layanan pelanggan <strong>@TokoCikgu</strong> atau kembali ke halaman aktivitas Anda sebelumnya.</p>
+      </div>
+      <button type="button" id="btn-kembali-bawah" class="btn-back-prev">
+        ← Kembali ke Halaman Sebelumnya
+      </button>
+    </section>
   </main>
+
+  <script>
+    // ==========================================
+    // 1. LOGIKA TOMBOL KEMBALI DINAMIS
+    // ==========================================
+    function kembaliKeHalamanAsal(event) {
+      if (event) event.preventDefault();
+
+      const referrer = document.referrer;
+      const asalValid =
+        referrer &&
+        (referrer.startsWith(window.location.origin) || window.location.protocol === "file:");
+
+      if (window.history.length > 1 && asalValid) {
+        window.history.back();
+      } else {
+        window.location.href = "../index.html";
+      }
+    }
+
+    document.getElementById("btn-kembali-asal").addEventListener("click", kembaliKeHalamanAsal);
+    document.getElementById("btn-kembali-bawah").addEventListener("click", kembaliKeHalamanAsal);
+
+    // ==========================================
+    // 2. ADAPTASI WARNA HEADER SESUAI HALAMAN ASAL
+    // ==========================================
+    (function sesuaikanTemaHeader() {
+      const asal = document.referrer || "";
+      const topbar = document.getElementById("help-topbar");
+
+      if (asal.includes("CJDW") || asal.includes("butik")) {
+        topbar.style.backgroundColor = "#3E334E";
+      }
+    })();
+
+    // ==========================================
+    // 3. PENCARIAN / FILTER PANDUAN REAL-TIME
+    // ==========================================
+    const inputCari = document.getElementById("input-cari-bantuan");
+    const daftarFaq = document.querySelectorAll(".faq-item");
+    const grupFaq = document.querySelectorAll(".faq-group");
+    const pesanKosong = document.getElementById("empty-search-msg");
+
+    inputCari.addEventListener("input", function () {
+      const kataKunci = this.value.toLowerCase().trim();
+      let jumlahCocok = 0;
+
+      daftarFaq.forEach((item) => {
+        const teks = item.textContent.toLowerCase();
+        const cocok = teks.includes(kataKunci);
+        item.style.display = cocok ? "block" : "none";
+        if (cocok) {
+          jumlahCocok++;
+          if (kataKunci !== "") item.open = true;
+        }
+      });
+
+      // Sembunyikan judul grup jika seluruh item di dalamnya tersembunyi
+      grupFaq.forEach((grup) => {
+        const adaItemTerlihat = Array.from(grup.querySelectorAll(".faq-item")).some(
+          (el) => el.style.display !== "none"
+        );
+        grup.style.display = adaItemTerlihat ? "block" : "none";
+      });
+
+      pesanKosong.style.display = jumlahCocok === 0 ? "block" : "none";
+    });
+  </script>
 </body>
 </html>

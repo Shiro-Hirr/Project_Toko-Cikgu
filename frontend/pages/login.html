@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In</title>
-  <link rel="stylesheet" href="main.css">
+  <title>Sign In - Toko Cikgu</title>
+  <link rel="stylesheet" href="../css/main.css">
 </head>
 <body class="auth-page">
   <div class="auth-top-banner">
@@ -13,11 +13,14 @@
     </div>
   </div>
 
-  <form class="auth-form" action="index.html">
-    <input type="text" class="input-pill" placeholder="Masukkan Email / Username..." required>
-    <input type="password" class="input-pill" placeholder="Masukkan Password..." required>
-    <a href="signup.html" class="auth-link">Belum Punya Akun? <span>Sign Up</span></a>
-    <button type="submit" class="btn-yellow">Selesai</button>
+  <form id="form-login" class="auth-form">
+    <input type="email" id="login-email" class="input-pill" placeholder="Masukkan Email..." required>
+    <input type="password" id="login-password" class="input-pill" placeholder="Masukkan Password..." required>
+    <a href="buat_akun.html" class="auth-link">Belum Punya Akun? <span>Sign Up</span></a>
+    <button type="submit" id="btn-submit" class="btn-yellow">Selesai</button>
   </form>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
 </body>
 </html>

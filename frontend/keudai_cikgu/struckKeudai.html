@@ -9,10 +9,10 @@
 <body>
   <header class="topbar-green">
     <div class="brand-title">
-      <a href="index.html">←</a>
+      <a href="../index.html">←</a>
     </div>
     <div class="nav-actions">
-      <a href="pusat-bantuan.html" class="icon-circle">?</a>
+      <a href="../pages/bantuan.html" class="icon-circle">?</a>
     </div>
   </header>
 
@@ -31,27 +31,32 @@
     <div class="receipt-divider"></div>
     <table class="receipt-table">
       <tr><td colspan="3"><strong>DETAIL TRANSAKSI :</strong></td></tr>
-      <tr><td style="width: 130px;">No Pesanan</td><td>:</td><td>0976990007264</td></tr>
-      <tr><td>Tanggal</td><td>:</td><td>18-08-2026, 17.14 WIB</td></tr>
-      <tr><td>Metode</td><td>:</td><td>QRIS</td></tr>
+      <tr><td style="width: 130px;">No Pesanan</td><td>:</td><td id="struk-no-pesanan">-</td></tr>
+      <tr><td>Tanggal</td><td>:</td><td id="struk-tanggal">-</td></tr>
+      <tr><td>Metode</td><td>:</td><td id="struk-metode">QRIS</td></tr>
+      <tr><td>Status</td><td>:</td><td id="struk-status" style="font-weight: 700;">-</td></tr>
     </table>
 
     <div class="receipt-divider"></div>
     <table class="receipt-table">
-      <tr><td colspan="3"><strong>COSTUMER:</strong></td></tr>
-      <tr><td style="width: 130px;">Nama</td><td>:</td><td>Cecep</td></tr>
-      <tr><td>No. Telpon</td><td>:</td><td>084569963156</td></tr>
-      <tr><td>Alamat</td><td>:</td><td>Jl. Tribrata Blok B No. 23,<br>Jatisari, Kec. Buah Batu, Kota Bandung,<br>Jawa Barat 40567</td></tr>
+      <tr><td colspan="3"><strong>CUSTOMER :</strong></td></tr>
+      <tr><td style="width: 130px;">Penerima</td><td>:</td><td id="struk-alamat">-</td></tr>
     </table>
 
     <div class="receipt-divider"></div>
-    <table class="receipt-table">
-      <tr><td colspan="3"><strong>RINCIAN BELANJA</strong></td><td>:</td><td></td></tr>
-      <tr><td>1x Madu Murni</td><td>:</td><td style="text-align: right;">Rp45.000</td></tr>
-      <tr><td>Subtotal</td><td>:</td><td style="text-align: right;">Rp45.000</td></tr>
-      <tr><td>Ongkos Kirim:</td><td></td><td style="text-align: right;">Rp5.000</td></tr>
-      <tr><td>Total Bayar</td><td>:</td><td style="text-align: right;">Rp50.000</td></tr>
+    <table id="struk-rincian-table" class="receipt-table">
+      <tr><td colspan="3"><strong>RINCIAN BELANJA :</strong></td></tr>
+      <tr><td colspan="3">Memuat rincian transaksi...</td></tr>
     </table>
+
+    <div style="text-align: center; margin-top: 24px;">
+      <button type="button" onclick="window.print()" class="btn-pill-green" style="border: none; cursor: pointer;">
+        Cetak Struk
+      </button>
+    </div>
   </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/pembayaran.js"></script>
 </body>
 </html>

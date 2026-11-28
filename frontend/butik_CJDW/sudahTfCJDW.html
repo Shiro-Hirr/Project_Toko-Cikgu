@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pembayaran Berhasil</title>
+  <title>Pembayaran Berhasil - Butik CJDW</title>
   <link rel="stylesheet" href="../css/butik.css">
 </head>
 <body>
   <header class="topbar-purple">
     <div class="brand-title">
-      <a href="index.html">←</a>
+      <a href="../index.html">←</a>
     </div>
     <div class="nav-actions">
-      <a href="pusat-bantuan.html" class="icon-circle">?</a>
+      <a href="../pages/bantuan.html" class="icon-circle">?</a>
     </div>
   </header>
 
@@ -24,19 +24,28 @@
 
     <div>
       <h2 class="text-purple" style="font-family: 'Fredoka', sans-serif; font-size: 32px; margin-bottom: 12px;">Pembayaran<br>Berhasil!</h2>
-      <p class="text-purple" style="font-size: 15px; margin-bottom: 8px;"><strong>Nomor Pesanan:</strong><br>0976990007264</p>
-      <p class="text-purple" style="font-size: 15px;"><strong>Metode Pembayaran:</strong><br>QRIS</p>
+      <p class="text-purple" style="font-size: 15px; margin-bottom: 8px;">
+        <strong>Nomor Pesanan:</strong><br>
+        <span id="sukses-no-pesanan">-</span>
+      </p>
+      <p class="text-purple" style="font-size: 15px;">
+        <strong>Metode Pembayaran:</strong><br>
+        <span id="sukses-metode">QRIS</span>
+      </p>
 
       <div class="review-box-purple">
         <div class="icon-circle" style="width: 44px; height: 44px;">🛒</div>
         <div>
           <div style="font-size: 18px; letter-spacing: 3px;">★★★★★</div>
-          <div style="font-size: 13px;">Beri Ulasan Untuk Pembelian Ini!</div>
+          <div style="font-size: 13px;">Terima Kasih Telah Berbelanja!</div>
         </div>
       </div>
 
-      <a href="struk-butik.html" class="btn-pill-purple">Lihat Struk</a>
+      <a href="struckCDJW.html" class="btn-pill-purple">Lihat Struk</a>
     </div>
   </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/pembayaran.js"></script>
 </body>
 </html>

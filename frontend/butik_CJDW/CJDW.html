@@ -3,92 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Butik CJDW</title>
+  <title>Butik CJDW - Toko Cikgu</title>
   <link rel="stylesheet" href="../css/butik.css">
 </head>
 <body>
   <header class="topbar-purple">
     <div class="brand-title">
-      <a href="index.html">←</a>
+      <a href="../index.html">←</a>
       <span>Butik CJDW</span>
     </div>
     <div class="nav-actions">
       <div class="search-box">
         <span>🔍</span>
-        <input type="text" placeholder="Cari Produk...">
+        <input type="text" id="input-search" placeholder="Cari Produk...">
       </div>
-      <a href="pusat-bantuan.html" class="icon-circle">?</a>
+      <a href="checkoutCJDW.html" class="icon-circle" title="Keranjang & Checkout" style="position: relative;">
+        🛒
+        <span id="cart-badge" style="display: none; position: absolute; top: -6px; right: -6px; background: #F4C44E; color: #2B2B2B; font-size: 11px; font-weight: 700; width: 20px; height: 20px; border-radius: 50%; align-items: center; justify-content: center;">0</span>
+      </a>
+      <a href="../pages/bantuan.html" class="icon-circle">?</a>
     </div>
   </header>
 
   <main class="container">
     <section class="store-banner banner-purple">
       <div class="banner-badge">Produk<br>Terbaik</div>
-      <div class="banner-cards">
-        <a href="detail-butik.html" class="mini-card mini-card-purple">
-          <img src="tas-rajut.png" alt="Tas Rajut">
-          <div class="mini-card-footer-purple">Tas Rajut<br>Rp 95.000</div>
-        </a>
-        <a href="detail-butik.html" class="mini-card mini-card-purple">
-          <img src="benang-rajut.png" alt="Benang Rajut">
-          <div class="mini-card-footer-purple">Benang Rajut<br>Rp 15.000</div>
-        </a>
+      <div id="banner-best-products" class="banner-cards">
+        <!-- Diisi otomatis 2 produk dari database -->
       </div>
       <div class="banner-slogan">HARGA<br>TERJANGKAU<br>DAN BAHAN<br>PREMIUM!</div>
     </section>
 
     <section class="promo-row">
       <div class="promo-text-purple">Produk<br>Baru</div>
-      <div class="promo-highlight">
-        <a href="detail-butik.html" class="mini-card mini-card-purple">
-          <img src="aksesoris-kancing.png" alt="Aksesoris Kancing">
-          <div class="mini-card-footer-purple">Aksesoris<br>Kancing<br>Rp 10.000</div>
-        </a>
-        <p class="promo-desc-purple">Aksesoris cantik yang menambah kesan indah dan mewah!</p>
+      <div id="promo-new-product" class="promo-highlight">
+        <!-- Diisi otomatis produk terbaru dari database -->
       </div>
     </section>
 
-    <section class="product-grid">
-      <a href="detail-butik.html" class="product-card-purple">
-        <div class="product-img-wrap">
-          <img src="aksesoris-kancing.png" alt="Aksesoris Kancing">
-        </div>
-        <div class="product-info-purple">
-          <h4>Aksesoris<br>Kancing</h4>
-          <p>Rp 10.000</p>
-        </div>
-      </a>
-
-      <a href="detail-butik.html" class="product-card-purple">
-        <div class="product-img-wrap">
-          <img src="tas-rajut.png" alt="Tas Rajut">
-        </div>
-        <div class="product-info-purple">
-          <h4>Tas Rajut</h4>
-          <p>Rp 95.000</p>
-        </div>
-      </a>
-
-      <a href="detail-butik.html" class="product-card-purple">
-        <div class="product-img-wrap">
-          <img src="kancing-putar.png" alt="Kancing Putar">
-        </div>
-        <div class="product-info-purple">
-          <h4>Kancing Putar</h4>
-          <p>Rp 5.500</p>
-        </div>
-      </a>
-
-      <a href="detail-butik.html" class="product-card-purple">
-        <div class="product-img-wrap">
-          <img src="benang-rajut.png" alt="Benang Rajut">
-        </div>
-        <div class="product-info-purple">
-          <h4>Benang Rajut</h4>
-          <p>Rp 15.000</p>
-        </div>
-      </a>
+    <section id="katalog-produk" data-kategori="CJDW" class="product-grid">
+      <p>Memuat katalog Butik CJDW...</p>
     </section>
+
+    <div id="pagination-container" style="display: flex; justify-content: center; align-items: center; gap: 12px; margin: 28px 0;"></div>
   </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/produk.js"></script>
 </body>
 </html>

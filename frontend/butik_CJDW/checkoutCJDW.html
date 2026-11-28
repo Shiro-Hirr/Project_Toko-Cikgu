@@ -9,43 +9,34 @@
 <body>
   <header class="topbar-purple">
     <div class="brand-title">
-      <a href="data-pembeli-butik.html">←</a>
+      <a href="CJDW.html">←</a>
+      <span>Checkout</span>
     </div>
     <div class="nav-actions">
-      <a href="pusat-bantuan.html" class="icon-circle">?</a>
+      <a href="../pages/bantuan.html" class="icon-circle">?</a>
     </div>
   </header>
 
   <main class="container" style="max-width: 780px;">
-    <div class="checkout-address-purple text-purple">
-      <strong>Cecep</strong><br>
-      084569963156<br>
-      Jl. Tribrata Blok B No. 23, Jatisari, Kec. Buah Batu, Kota Bandung, Jawa Barat 40567<br>
-      <strong>QRIS</strong>
+    <div id="checkout-address" class="checkout-address-purple text-purple">
+      Memuat data penerima...
     </div>
 
-    <div class="checkout-item">
-      <div class="checkout-thumb-purple">
-        <img src="tas-rajut.png" alt="Tas Rajut">
-      </div>
-      <div>
-        <h3 class="text-purple" style="font-family: 'Fredoka', sans-serif; font-size: 24px;">Tas Rajut</h3>
-        <p class="text-purple" style="font-weight: 700; font-size: 18px;">Rp 95.000</p>
-        <div class="qty-control text-purple" style="background-color: #E8E3F0;">
-          <span>Jumlah</span>
-          <span>-</span>
-          <span>2</span>
-          <span>+</span>
-        </div>
-      </div>
+    <div id="checkout-items-list">
+      <p class="text-purple">Memuat isi keranjang...</p>
     </div>
 
     <div class="checkout-footer">
-      <div class="text-purple" style="font-family: 'Fredoka', sans-serif; font-size: 24px;">
-        Total: Rp 190.000
+      <div id="checkout-total" class="text-purple" style="font-family: 'Fredoka', sans-serif; font-size: 24px;">
+        Total: Rp 0
       </div>
-      <a href="qris-butik.html" class="btn-pill-purple">Bayar Sekarang</a>
+      <button type="button" id="btn-bayar-sekarang" class="btn-pill-purple" style="border: none; cursor: pointer;">
+        Bayar Sekarang
+      </button>
     </div>
   </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/transaksi.js"></script>
 </body>
 </html>

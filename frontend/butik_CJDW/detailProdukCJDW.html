@@ -3,39 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tas Rajut</title>
+  <title>Detail Produk - Butik CJDW</title>
   <link rel="stylesheet" href="../css/butik.css">
 </head>
 <body>
   <header class="topbar-purple">
     <div class="brand-title">
-      <a href="butik-cjdw.html">←</a>
-      <span>Tas Rajut</span>
+      <a href="CJDW.html">←</a>
+      <span id="header-nama-produk">Detail Produk</span>
     </div>
     <div class="nav-actions">
-      <a href="pusat-bantuan.html" class="icon-circle">?</a>
+      <a href="../pages/bantuan.html" class="icon-circle">?</a>
     </div>
   </header>
 
   <main class="container">
     <div class="detail-layout">
-      <div class="detail-box-purple">
-        <img src="tas-rajut.png" alt="Tas Rajut">
+      <div class="detail-box-purple" style="overflow: hidden;">
+        <img id="detail-foto" src="" alt="Foto Produk" style="width: 100%; height: 100%; object-fit: cover;">
       </div>
       <div class="detail-content">
-        <div class="detail-sub text-purple">Produk Madu</div>
-        <h2 class="text-purple">Tas Rajut</h2>
-        <div class="detail-price text-purple">Rp 95.000</div>
-        <div class="detail-stock text-purple">STOK: 36</div>
-        <p class="detail-desc text-purple">
-          Tas rajut dengan desain simpel dan cantik, cocok digunakan untuk berbagai aktivitas sehari-hari. Dibuat dengan bahan rajut yang nyaman dan memiliki tampilan unik, sehingga dapat melengkapi gaya kasual maupun santai.
+        <div class="detail-sub text-purple">Butik CJDW</div>
+        <h2 id="detail-nama" class="text-purple">Memuat produk...</h2>
+        <div id="detail-harga" class="detail-price text-purple">Rp 0</div>
+        <div id="detail-stok" class="detail-stock text-purple">STOK: -</div>
+        <p id="detail-deskripsi" class="detail-desc text-purple">
+          Memuat keterangan produk...
         </p>
-        <div class="detail-bottom">
+
+        <<div style="display: flex; align-items: center; gap: 10px; margin: 16px 0;">
+          <span class="text-purple" style="font-weight: 600;">Jumlah:</span>
+          <button type="button" id="btn-kurang" style="width: 32px; height: 32px; border-radius: 50%; border: 2px solid #6B5B82; background: #fff; color: #6B5B82; font-weight: 700; cursor: pointer;">-</button>
+          <input type="number" id="qty-nilai" value="1" min="1" class="text-purple" 
+                 style="width: 58px; height: 34px; border-radius: 16px; border: 2px solid #6B5B82; background: #FFFFFF; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 15px; text-align: center; outline: none;">
+          <button type="button" id="btn-tambah" style="width: 32px; height: 32px; border-radius: 50%; border: 2px solid #6B5B82; background: #6B5B82; color: #fff; font-weight: 700; cursor: pointer;">+</button>
+        </div>
+
+        <div class="detail-bottom" style="flex-wrap: wrap; gap: 12px;">
           <div class="rating-stars-purple">★★★★★</div>
-          <a href="data-pembeli-butik.html" class="btn-pill-purple">Beli Sekarang</a>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" id="btn-tambah-keranjang" 
+                    style="padding: 10px 22px; border-radius: 999px; border: 2px solid #6B5B82; background: #FAF9EE; color: #6B5B82; font-family: 'Fredoka', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer;">
+              + Keranjang
+            </button>
+            <button type="button" id="btn-beli-sekarang" class="btn-pill-purple" style="border: none; cursor: pointer;">
+              Beli Sekarang
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/detail.js"></script>
 </body>
 </html>

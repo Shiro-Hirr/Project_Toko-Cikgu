@@ -3,55 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tambah Produk</title>
+  <title>Tambah Produk - Toko Cikgu</title>
   <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
   <header class="topbar-admin">
     <div class="brand-title">
-      <a href="admin-produk.html">←</a>
+      <a href="keteranganProduk.html">←</a>
     </div>
     <div class="nav-actions">
-      <a href="pusat-bantuan.html" class="icon-circle">?</a>
+      <a href="../pages/bantuan.html" class="icon-circle">?</a>
     </div>
   </header>
 
   <main class="container">
     <h1 style="font-family: 'Fredoka', sans-serif; font-size: 28px; margin-bottom: 24px;">TAMBAH PRODUK</h1>
 
-    <form action="admin-produk.html" class="add-product-grid">
+    <form id="form-tambah-produk" class="add-product-grid">
       <div>
         <label style="font-weight: 600; display: block; margin-bottom: 8px;">Foto Produk:</label>
-        <div class="upload-box">
-          <div style="font-size: 42px; margin-bottom: 8px;">+</div>
-          <div>Tambah<br>Foto/Video</div>
+        <div id="box-upload-foto" class="upload-box" style="cursor: pointer; overflow: hidden; position: relative;">
+          <div id="placeholder-upload">
+            <div style="font-size: 42px; margin-bottom: 8px;">+</div>
+            <div>Tambah<br>Foto Produk</div>
+          </div>
+          <img id="preview-foto" src="" alt="Preview" style="display: none; width: 100%; height: 100%; object-fit: cover;">
         </div>
+        <input type="file" id="input-foto" accept="image/*" style="display: none;">
       </div>
 
       <div>
         <div class="form-group">
           <label>Nama Produk:</label>
-          <input type="text" class="input-admin" placeholder="Masukkan nama produk" required>
+          <input type="text" id="input-nama" class="input-admin" placeholder="Masukkan nama produk" required>
+        </div>
+        <div class="form-group">
+          <label>Kategori Toko:</label>
+          <select id="input-kategori" class="input-admin" required>
+            <option value="Keudai">Keudai Cikgu (Kartu Hijau)</option>
+            <option value="CJDW">Butik CJDW (Kartu Ungu)</option>
+          </select>
         </div>
         <div class="form-group">
           <label>Deskripsi:</label>
-          <textarea class="input-admin" rows="4" placeholder="Masukkan deskripsi produk" required></textarea>
+          <textarea id="input-deskripsi" class="input-admin" rows="4" placeholder="Masukkan deskripsi produk" required></textarea>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
           <div class="form-group">
-            <label>Harga :</label>
-            <input type="text" class="input-admin" placeholder="Rp. 0" required>
+            <label>Harga (Rp):</label>
+            <input type="number" id="input-harga" class="input-admin" placeholder="Contoh: 25000" min="0" required>
           </div>
           <div class="form-group">
             <label>Stok:</label>
-            <input type="number" class="input-admin" placeholder="0" required>
+            <input type="number" id="input-stok" class="input-admin" placeholder="0" min="0" required>
           </div>
         </div>
         <div style="text-align: right; margin-top: 20px;">
-          <button type="submit" class="btn-yellow">Tambah Produk</button>
+          <button type="submit" id="btn-simpan-produk" class="btn-yellow">Tambah Produk</button>
         </div>
       </div>
     </form>
   </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/admin.js"></script>
 </body>
 </html>

@@ -3,28 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pembayaran</title>
+  <title>Pembayaran QRIS - Keudai Cikgu</title>
   <link rel="stylesheet" href="../css/keudai.css">
 </head>
 <body>
   <header class="topbar-green">
     <div class="brand-title">
-      <a href="checkout-keudai.html">←</a>
+      <a href="checkout_keudai.html">←</a>
       <span>Pembayaran</span>
     </div>
     <div class="nav-actions">
-      <a href="pusat-bantuan.html" class="icon-circle">?</a>
+      <a href="../pages/bantuan.html" class="icon-circle">?</a>
     </div>
   </header>
 
   <main class="qris-layout">
-    <a href="sukses-keudai.html" class="qris-box-green">
-      <img src="qris-green.png" alt="QRIS">
-    </a>
+    <div id="btn-konfirmasi-qris" class="qris-box-green" style="cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px;" title="Klik untuk simulasi scan & konfirmasi pembayaran">
+      <img src="../assets/images/qris-green.png" alt="QRIS" onerror="this.style.display='none'; document.getElementById('qris-fallback').style.display='block';">
+      <div id="qris-fallback" style="display: none; text-align: center; color: #3E6652;">
+        <div style="font-size: 56px; line-height: 1;">📱</div>
+        <div style="font-family: 'Fredoka', sans-serif; font-weight: 700; margin-top: 8px;">SCAN QRIS</div>
+      </div>
+    </div>
+
     <div class="qris-text text-green">
       <h2>Pembayaran</h2>
-      <p>Lakukan pembayaran dengan scan QR tersebut.</p>
+      <p id="qris-info-pesanan" style="font-weight: 700; margin-bottom: 6px;">Memuat nomor pesanan...</p>
+      <p id="qris-total-bayar" style="font-size: 20px; font-weight: 700; margin-bottom: 10px;">Total: Rp 0</p>
+      <p>Lakukan pembayaran dengan scan QR tersebut, lalu klik tombol konfirmasi di bawah.</p>
+      <button type="button" id="btn-submit-bayar" class="btn-pill-green" style="border: none; cursor: pointer; margin-top: 16px;">
+        Konfirmasi Sudah Transfer
+      </button>
     </div>
   </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/pembayaran.js"></script>
 </body>
 </html>
