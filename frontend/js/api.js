@@ -1,7 +1,7 @@
 const BASE_URL =
     window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
         ? "http://127.0.0.1:8000"
-        : "https://toko-cikgu-api.onrender.com"; // Ganti dengan URL Render milikmu
+        : "https://projek-pkk-api.vercel.app/"; // Ganti dengan URL Render milikmu
 
 // ==========================================
 // 1. MANAJEMEN TOKEN JWT (LOCAL STORAGE)
