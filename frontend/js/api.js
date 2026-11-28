@@ -81,9 +81,19 @@ function getGambarUrl(imageUrl) {
     if (!imageUrl) {
         return "https://placehold.co/400x400?text=Toko+Cikgu";
     }
-    if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
+    // Jika gambar berupa link URL eksternal (dari input Admin baru)
+    if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://") || imageUrl.startsWith("data:")) {
         return imageUrl;
     }
-    const pathBersih = imageUrl.startsWith("/") ? imageUrl : `/${imageUrl}`;
-    return `${API_BASE_URL}${pathBersih}`;
+
+    // Ambil nama file saja (misal dari "/static/images/4_orv wpp.png" -> "4_orv wpp.png")
+    const namaFile = imageUrl.split("/").pop();
+    const path = window.location.pathname;
+    const diSubfolder =
+        path.includes("/keudai_cikgu/") ||
+        path.includes("/butik_CJDW/") ||
+        path.includes("/admin/") ||
+        path.includes("/pages/");
+
+    return diSubfolder ? `../images/${namaFile}` : `images/${namaFile}`;
 }

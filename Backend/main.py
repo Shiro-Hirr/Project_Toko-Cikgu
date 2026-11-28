@@ -139,11 +139,12 @@ class UpdateProfilUser(BaseModel):
     edit_profil: bool = False
 
 class ProdukBaru(BaseModel):
-    nama : Optional[str] = None
-    harga : Optional[int] = None
-    stok : Optional[int] = None
-    kategori : Optional[str] = None
-    deskripsi : Optional[str] = None
+    nama: Optional[str] = None
+    harga: Optional[int] = None
+    stok: Optional[int] = None
+    kategori: Optional[str] = None
+    deskripsi: Optional[str] = None
+    image_url: Optional[str] = None
 
 class UserRegister(BaseModel):
     nama : str
@@ -225,21 +226,23 @@ def getAllProduk(
     }
 
 @app.post("/api/products")
-def addProduk(data : ProdukBaru, admin : dict=Depends(verif_admin)):
+def addProduk(data: ProdukBaru, admin: dict = Depends(verif_admin)):
     db = buka_koneksi()
     kursor = db.cursor()
-    sql = "insert into produk (nama_produk, harga, stok, deskripsi, kategori) values (%s,%s,%s,%s,%s)"
-    values = (data.nama, data.harga, data.stok, data.deskripsi, data.kategori)
-    kursor.execute(sql,values)
+    sql = "INSERT INTO produk (nama_produk, harga, stok, deskripsi, kategori, image_url) VALUES (%s,%s,%s,%s,%s,%s)"
+    values = (data.nama, data.harga, data.stok, data.deskripsi, data.kategori, data.image_url)
+    kursor.execute(sql, values)
     db.commit()
     idbaru = kursor.lastrowid
-    
+
     kursor.close()
     db.close()
 
-    return {"status" : "berhasil", 
-            "pesan" : f"produk {data.nama} berhasil ditambahkan",
-            "id_produk" : idbaru}
+    return {
+        "status": "berhasil",
+        "pesan": f"produk {data.nama} berhasil ditambahkan",
+        "id_produk": idbaru
+    }
 
 @app.get("/api/products/best")
 def getProdukTerbaik(kategori: Optional[str] = None, limit: int = 2):
@@ -283,11 +286,11 @@ def getDetailProduk(id_produk: int):
     return {"status": "berhasil", "data": produk}
 
 @app.put("/api/products/{id_produk}")
-def updateProduk(id_produk : int, data : ProdukBaru, admin : dict=Depends(verif_admin)):
+def updateProduk(id_produk: int, data: ProdukBaru, admin: dict = Depends(verif_admin)):
     db = buka_koneksi()
     kursor = db.cursor(dictionary=True)
 
-    kursor.execute("select * from produk where id=%s", (id_produk,))
+    kursor.execute("SELECT * FROM produk WHERE id=%s", (id_produk,))
     produk_lama = kursor.fetchone()
 
     if not produk_lama:
@@ -298,19 +301,18 @@ def updateProduk(id_produk : int, data : ProdukBaru, admin : dict=Depends(verif_
     nama_baru = data.nama if data.nama is not None else produk_lama["nama_produk"]
     harga_baru = data.harga if data.harga is not None else produk_lama["harga"]
     stok_baru = data.stok if data.stok is not None else produk_lama["stok"]
-    kategori_baru = data.kategori if data.kategori is not None else produk_lama['kategori']
-    deskripsi_baru = data.deskripsi if data.deskripsi is not None else produk_lama['deskripsi']
+    kategori_baru = data.kategori if data.kategori is not None else produk_lama["kategori"]
+    deskripsi_baru = data.deskripsi if data.deskripsi is not None else produk_lama["deskripsi"]
+    gambar_baru = data.image_url if data.image_url is not None else produk_lama["image_url"]
 
-    sql = "update produk set nama_produk=%s, harga=%s, stok=%s, kategori=%s, deskripsi=%s where id=%s"
-    values = (nama_baru,harga_baru,stok_baru,kategori_baru,deskripsi_baru,id_produk)
+    sql = "UPDATE produk SET nama_produk=%s, harga=%s, stok=%s, kategori=%s, deskripsi=%s, image_url=%s WHERE id=%s"
+    values = (nama_baru, harga_baru, stok_baru, kategori_baru, deskripsi_baru, gambar_baru, id_produk)
     kursor.execute(sql, values)
     db.commit()
-    if kursor.rowcount == 0:
-        return {"status" : "gagal", "pesan" : "gagal euy"}
     kursor.close()
     db.close()
 
-    return {"status" : "berhasil", "pesan" : "berhasil euyy"}
+    return {"status": "berhasil", "pesan": "Produk berhasil diperbarui"}
 
 @app.delete("/api/products/{id_produk}")
 def deleteProduk(id_produk: int, admin: dict = Depends(verif_admin)):
