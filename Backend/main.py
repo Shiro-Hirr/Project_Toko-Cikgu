@@ -85,16 +85,18 @@ app.add_middleware(
 )
 
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 if os.getenv("VERCEL"):
     folder_tujuan = "/tmp/static/images"
 else:
-    folder_tujuan = "static/images"
+    folder_tujuan = os.path.join(BASE_DIR, "static", "images")
 
 os.makedirs(folder_tujuan, exist_ok=True)
 
 @app.get("/static/images/{nama_file}")
 def ambil_gambar_produk(nama_file: str):
-    path_repo = os.path.join("static", "images", nama_file)
+    path_repo = os.path.join(BASE_DIR, "static", "images", nama_file)
     path_tmp = os.path.join("/tmp", "static", "images", nama_file)
 
     if os.path.exists(path_repo):
