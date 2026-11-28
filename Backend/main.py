@@ -702,8 +702,6 @@ def upload_gambar_produk(id_produk: int, file: UploadFile = File(...), admin: di
         db.close()
         raise HTTPException(status_code=404, detail="Produk tidak ditemukan")
 
-    
-
     nama_file_baru = f"{id_produk}_{file.filename}"
     lokasi_simpan = os.path.join(folder_tujuan, nama_file_baru)
 
