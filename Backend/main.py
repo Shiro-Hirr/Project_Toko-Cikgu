@@ -13,6 +13,7 @@ import shutil
 from fastapi import File, UploadFile
 from fastapi.staticfiles import StaticFiles
 import math
+from fastapi.responses import FileResponse
 #IMPORT PROT AN
 
 #DECLARE PARAM & FUNCTION
@@ -83,6 +84,7 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+
 if os.getenv("VERCEL"):
     folder_tujuan = "/tmp/static/images"
 else:
@@ -90,8 +92,17 @@ else:
 
 os.makedirs(folder_tujuan, exist_ok=True)
 
-folder_static = "static" if os.path.exists("static") else "/tmp/static"
-app.mount("/static", StaticFiles(directory=folder_static), name="static")
+@app.get("/static/images/{nama_file}")
+def ambil_gambar_produk(nama_file: str):
+    path_repo = os.path.join("static", "images", nama_file)
+    path_tmp = os.path.join("/tmp", "static", "images", nama_file)
+
+    if os.path.exists(path_repo):
+        return FileResponse(path_repo)
+    if os.path.exists(path_tmp):
+        return FileResponse(path_tmp)
+
+    raise HTTPException(status_code=404, detail="Gambar tidak ditemukan")
 
 def buka_koneksi():
     koneksi = mysql.connector.connect(
