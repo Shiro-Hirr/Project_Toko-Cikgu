@@ -83,18 +83,24 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
-folder_tujuan = "static/images"
-if not os.path.exists(folder_tujuan):
-        os.makedirs(folder_tujuan)
-app.mount("/static", StaticFiles(directory="static"), name="static")
+if os.getenv("VERCEL"):
+    folder_tujuan = "/tmp/static/images"
+else:
+    folder_tujuan = "static/images"
+
+os.makedirs(folder_tujuan, exist_ok=True)
+
+folder_static = "static" if os.path.exists("static") else "/tmp/static"
+app.mount("/static", StaticFiles(directory=folder_static), name="static")
 
 def buka_koneksi():
     koneksi = mysql.connector.connect(
         host=os.getenv("DB_HOST", "localhost"),
-        port=int(os.getenv("DB_PORT", 3306)),
+        port=int(os.getenv("DB_PORT") or 3306),
         user=os.getenv("DB_USER", "root"),
         password=os.getenv("DB_PASSWORD", ""),
-        database=os.getenv("DB_NAME", "projek_pkk")
+        database=os.getenv("DB_NAME", "projek_pkk"),
+        connection_timeout=10
     )
     return koneksi
 #DECLARE PARAM & FUNCTION
