@@ -1,100 +1,89 @@
-const BASE_URL =
+// ==========================================
+// 1. KONFIGURASI BASE URL API (LOKAL vs VERCEL)
+// ==========================================
+const API_BASE_URL =
     window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
         ? "http://127.0.0.1:8000"
-        : "https://projek-pkk-api.vercel.app/"; // Ganti dengan URL Render milikmu
+        : "https://projek-pkk-api.vercel.app";
+
+const BASE_URL = API_BASE_URL;
 
 // ==========================================
-// 1. MANAJEMEN TOKEN JWT (LOCAL STORAGE)
+// 2. MANAJEMEN TOKEN JWT
 // ==========================================
-function simpanToken(token) {
-    localStorage.setItem("token", token);
+function ambilToken() {
+    return localStorage.getItem("token") || localStorage.getItem("access_token");
 }
 
-function ambilToken() {
-    return localStorage.getItem("token");
+function simpanToken(token) {
+    localStorage.setItem("token", token);
+    localStorage.setItem("access_token", token);
 }
 
 function hapusToken() {
     localStorage.removeItem("token");
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("data_user");
+    localStorage.removeItem("nama_user");
 }
 
 function redirectKeLogin() {
-    hapusToken();
     const path = window.location.pathname;
-    const diSubFolder = ["/pages/", "/admin/", "/butik_CJDW/", "/keudai_cikgu/"].some(
-        (folder) => path.includes(folder)
-    );
-    window.location.href = diSubFolder ? "../pages/login.html" : "pages/login.html";
+    const diSubfolder =
+        path.includes("/keudai_cikgu/") ||
+        path.includes("/butik_CJDW/") ||
+        path.includes("/admin/") ||
+        path.includes("/pages/");
+
+    window.location.href = diSubfolder ? "../pages/login.html" : "pages/login.html";
 }
 
 // ==========================================
-// 2. FUNGSI UTAMA JEMBATAN API (FETCH WRAPPER)
+// 3. HELPER REQUEST FETCH KE FASTAPI
 // ==========================================
 async function fetchAPI(endpoint, options = {}) {
+    const url = endpoint.startsWith("http") ? endpoint : `${API_BASE_URL}${endpoint}`;
     const token = ambilToken();
-    const headers = options.headers || {};
+    const isFormData = options.body instanceof FormData;
 
-    // Jika body BUKAN FormData (upload foto), otomatis set format ke JSON
-    if (!(options.body instanceof FormData)) {
-        headers["Content-Type"] = "application/json";
-    }
-
-    // Jika user sudah login, otomatis tempelkan tiket JWT ke header
-    if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-    }
-
-    const config = {
-        ...options,
-        headers: headers,
+    const headers = {
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options.headers || {}),
     };
 
-    try {
-        const response = await fetch(`${BASE_URL}${endpoint}`, config);
-        const data = await response.json();
+    const response = await fetch(url, {
+        ...options,
+        headers,
+    });
 
-        // Jika token kedaluwarsa atau tidak valid (Error 401), tendang ke halaman login
-        if (response.status === 401 && !endpoint.includes("/login")) {
-            alert("Sesi login Anda habis. Silakan login kembali.");
-            redirectKeLogin();
-            return null;
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        if (response.status === 401 && token) {
+            hapusToken();
         }
-
-        // Tangkap pesan error dari FastAPI (HTTPException detail)
-        if (!response.ok) {
-            throw new Error(data.detail || "Terjadi kesalahan pada server");
-        }
-
-        return data;
-    } catch (error) {
-        console.error("API Error:", error.message);
-        throw error;
+        throw new Error(data.detail || data.pesan || `Error ${response.status}`);
     }
+
+    return data;
 }
 
 // ==========================================
-// 3. HELPER TAMPILAN E-COMMERCE
+// 4. FORMATTER RUPIAH & URL GAMBAR PRODUK
 // ==========================================
-function getGambarUrl(pathGambar) {
-    // Jika kolom gambar kosong/NULL, pakai gambar bawaan (SVG lokal, anti gagal muat)
-    if (!pathGambar) {
-        return "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Crect fill='%23E5E7EB' width='300' height='300'/%3E%3Ctext fill='%236B7280' font-family='sans-serif' font-size='18' dy='10.5' font-weight='bold' x='50%25' y='50%25' text-anchor='middle'%3ETanpa Foto%3C/text%3E%3C/svg%3E";
-    }
-
-    // Jika sudah berupa URL lengkap (http/https), kembalikan langsung
-    if (pathGambar.startsWith("http")) {
-        return pathGambar;
-    }
-
-    // Pastikan selalu diawali tanda '/' sebelum digabung dengan BASE_URL
-    const pathRapi = pathGambar.startsWith("/") ? pathGambar : `/${pathGambar}`;
-    return `${BASE_URL}${pathRapi}`;
-}
-
 function formatRupiah(angka) {
-    return new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-    }).format(angka);
+    const nominal = Number(angka) || 0;
+    return "Rp " + nominal.toLocaleString("id-ID");
+}
+
+function getGambarUrl(imageUrl) {
+    if (!imageUrl) {
+        return "https://placehold.co/400x400?text=Toko+Cikgu";
+    }
+    if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
+        return imageUrl;
+    }
+    const pathBersih = imageUrl.startsWith("/") ? imageUrl : `/${imageUrl}`;
+    return `${API_BASE_URL}${pathBersih}`;
 }
