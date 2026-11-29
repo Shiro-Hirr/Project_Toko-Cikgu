@@ -25,7 +25,7 @@ const tema = {
 };
 
 let halamanSekarang = 1;
-const batasPerHalaman = 8;
+const batasPerHalaman = 12;
 let kataKunciSearch = "";
 
 // ==========================================
