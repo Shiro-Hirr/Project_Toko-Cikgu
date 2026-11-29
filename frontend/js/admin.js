@@ -1,4 +1,90 @@
 // ==========================================
+// KONFIGURASI UPLOAD & KONVERSI GAMBAR (IMGBB)
+// ==========================================
+const IMGBB_API_KEY = "93a5f2b5a67ddfd0fdd95114bb98a722";
+
+async function uploadKeImgBB(sumber) {
+    if (!IMGBB_API_KEY) {
+        throw new Error("API Key ImgBB belum diisi di Frontend/js/admin.js");
+    }
+
+    // Jika sumber berupa link teks (URL)
+    if (typeof sumber === "string") {
+        const urlTrim = sumber.trim();
+
+        // 1. Jika nama file lokal (misal "madu.jpg"), jangan diubah
+        if (!urlTrim.startsWith("http://") && !urlTrim.startsWith("https://")) {
+            return urlTrim;
+        }
+
+        // 2. Jika sudah berupa Direct Link ImgBB, langsung gunakan
+        if (urlTrim.includes("i.ibb.co")) {
+            return urlTrim;
+        }
+
+        // 3. Kirim link eksternal apa pun ke ImgBB untuk dikonversi jadi link permanen
+        const formDataUrl = new FormData();
+        formDataUrl.append("image", urlTrim);
+
+        const resUrl = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+            method: "POST",
+            body: formDataUrl,
+        });
+
+        const dataUrl = await resUrl.json();
+        if (resUrl.ok && dataUrl.success) {
+            return dataUrl.data.url;
+        }
+
+        // 4. Fallback: ambil gambar lewat browser sebagai Blob lalu unggah ke ImgBB
+        try {
+            const imgRes = await fetch(urlTrim);
+            if (!imgRes.ok) throw new Error("Link gambar tidak dapat diakses");
+
+            const blob = await imgRes.blob();
+            if (!blob.type.startsWith("image/")) {
+                throw new Error("Link tersebut bukan file gambar langsung (klik kanan gambar -> Copy image address).");
+            }
+
+            const formDataBlob = new FormData();
+            formDataBlob.append("image", blob, "converted-image.png");
+
+            const resBlob = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+                method: "POST",
+                body: formDataBlob,
+            });
+
+            const dataBlob = await resBlob.json();
+            if (resBlob.ok && dataBlob.success) {
+                return dataBlob.data.url;
+            }
+        } catch (fallbackErr) {
+            throw new Error(
+                dataUrl.error?.message ||
+                fallbackErr.message ||
+                "Link gagal dikonversi ke ImgBB. Pastikan link mengarah ke file gambar atau upload dari perangkat."
+            );
+        }
+    }
+
+    // Jika sumber berupa File dari penyimpanan lokal
+    const formData = new FormData();
+    formData.append("image", sumber);
+
+    const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+        method: "POST",
+        body: formData,
+    });
+
+    const hasil = await response.json();
+    if (!response.ok || !hasil.success) {
+        throw new Error(hasil.error?.message || "Gagal mengunggah gambar ke ImgBB");
+    }
+
+    return hasil.data.url;
+}
+
+// ==========================================
 // 0. PROTEKSI HALAMAN ADMIN (FRONTEND GUARD)
 // ==========================================
 (function cekAksesAdmin() {
@@ -330,39 +416,39 @@ if (formTambahProduk) {
         event.preventDefault();
 
         const btnSimpan = document.getElementById("btn-simpan-produk");
-        btnSimpan.textContent = "Menyimpan...";
         btnSimpan.disabled = true;
 
-        const urlGambar = inputUrlGambar ? inputUrlGambar.value.trim() : "";
-        const fileGambar = inputFoto && inputFoto.files.length > 0 ? inputFoto.files[0] : null;
-
-        const dataProduk = {
-            nama: document.getElementById("input-nama").value.trim(),
-            harga: parseInt(document.getElementById("input-harga").value, 10),
-            stok: parseInt(document.getElementById("input-stok").value, 10),
-            kategori: document.getElementById("input-kategori").value,
-            deskripsi: document.getElementById("input-deskripsi").value.trim(),
-            image_url: urlGambar || null,
-        };
-
         try {
-            const responProduk = await fetchAPI("/api/products", {
+            let finalImageUrl = inputUrlGambar ? inputUrlGambar.value.trim() : "";
+            const fileGambar = inputFoto && inputFoto.files.length > 0 ? inputFoto.files[0] : null;
+
+            if (fileGambar) {
+                btnSimpan.textContent = "Mengunggah foto ke ImgBB...";
+                finalImageUrl = await uploadKeImgBB(fileGambar);
+            } else if (finalImageUrl) {
+                if (
+                    (finalImageUrl.startsWith("http://") || finalImageUrl.startsWith("https://")) &&
+                    !finalImageUrl.includes("i.ibb.co")
+                ) {
+                    btnSimpan.textContent = "Mengonversi link ke ImgBB...";
+                }
+                finalImageUrl = await uploadKeImgBB(finalImageUrl);
+            }
+
+            btnSimpan.textContent = "Menyimpan produk...";
+            const dataProduk = {
+                nama: document.getElementById("input-nama").value.trim(),
+                harga: parseInt(document.getElementById("input-harga").value, 10),
+                stok: parseInt(document.getElementById("input-stok").value, 10),
+                kategori: document.getElementById("input-kategori").value,
+                deskripsi: document.getElementById("input-deskripsi").value.trim(),
+                image_url: finalImageUrl || null,
+            };
+
+            await fetchAPI("/api/products", {
                 method: "POST",
                 body: JSON.stringify(dataProduk),
             });
-
-            const idProdukBaru = responProduk.id_produk;
-
-            if (!urlGambar && fileGambar && idProdukBaru) {
-                btnSimpan.textContent = "Mengunggah foto...";
-                const formData = new FormData();
-                formData.append("file", fileGambar);
-
-                await fetchAPI(`/api/products/${idProdukBaru}/upload`, {
-                    method: "POST",
-                    body: formData,
-                });
-            }
 
             alert("Produk berhasil ditambahkan!");
             window.location.href = "produk.html";
@@ -398,7 +484,7 @@ function bukaModalEdit(idProduk) {
     });
 
     modal.innerHTML = `
-        <div style="background: #FAF9EE; border-radius: 20px; padding: 24px; width: 100%; max-width: 460px; box-shadow: 0 12px 30px rgba(0,0,0,0.25);">
+        <div style="background: #FAF9EE; border-radius: 20px; padding: 24px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; box-shadow: 0 12px 30px rgba(0,0,0,0.25);">
             <h3 style="font-family: 'Fredoka', sans-serif; font-size: 22px; margin-bottom: 16px;">Edit Produk</h3>
             <div style="margin-bottom: 12px;">
                 <label style="font-weight: 600; font-size: 13px;">Nama Produk:</label>
@@ -422,8 +508,12 @@ function bukaModalEdit(idProduk) {
                 </div>
             </div>
             <div style="margin-bottom: 12px;">
-                <label style="font-weight: 600; font-size: 13px;">Link URL / Nama File Gambar:</label>
-                <input type="text" id="edit-image-url" class="input-admin" value="${produk.image_url || ""}" placeholder="https://i.ibb.co/... atau nama-file.png">
+                <label style="font-weight: 600; font-size: 13px;">Ganti Foto dari Perangkat:</label>
+                <input type="file" id="edit-file-gambar" accept="image/*" class="input-admin" style="padding: 8px 12px; font-size: 13px;">
+            </div>
+            <div style="margin-bottom: 12px;">
+                <label style="font-weight: 600; font-size: 13px;">Atau Link URL / Nama File Gambar (Otomatis ke ImgBB):</label>
+                <input type="text" id="edit-image-url" class="input-admin" value="${produk.image_url || ""}" placeholder="Tempel link gambar dari web mana pun...">
             </div>
             <div style="margin-bottom: 18px;">
                 <label style="font-weight: 600; font-size: 13px;">Deskripsi:</label>
@@ -439,7 +529,7 @@ function bukaModalEdit(idProduk) {
                             style="background: #9CA3AF; color: #fff; border: none; border-radius: 20px; padding: 10px 18px; font-weight: 600; cursor: pointer;">
                         Batal
                     </button>
-                    <button type="button" onclick="simpanEditProduk(${produk.id})" class="btn-pill-green" 
+                    <button type="button" id="btn-simpan-edit" onclick="simpanEditProduk(${produk.id})" class="btn-pill-green" 
                             style="border: none; cursor: pointer; padding: 10px 20px;">
                         Simpan
                     </button>
@@ -452,17 +542,37 @@ function bukaModalEdit(idProduk) {
 }
 
 async function simpanEditProduk(idProduk) {
-    const urlGambarEdit = document.getElementById("edit-image-url").value.trim();
-    const payload = {
-        nama: document.getElementById("edit-nama").value.trim(),
-        kategori: document.getElementById("edit-kategori").value,
-        harga: parseInt(document.getElementById("edit-harga").value, 10),
-        stok: parseInt(document.getElementById("edit-stok").value, 10),
-        image_url: urlGambarEdit || null,
-        deskripsi: document.getElementById("edit-deskripsi").value.trim(),
-    };
+    const btnSimpanEdit = document.getElementById("btn-simpan-edit");
+    btnSimpanEdit.disabled = true;
 
     try {
+        let finalImageUrl = document.getElementById("edit-image-url").value.trim();
+        const inputFileEdit = document.getElementById("edit-file-gambar");
+        const fileBaru = inputFileEdit && inputFileEdit.files.length > 0 ? inputFileEdit.files[0] : null;
+
+        if (fileBaru) {
+            btnSimpanEdit.textContent = "Mengunggah foto...";
+            finalImageUrl = await uploadKeImgBB(fileBaru);
+        } else if (finalImageUrl) {
+            if (
+                (finalImageUrl.startsWith("http://") || finalImageUrl.startsWith("https://")) &&
+                !finalImageUrl.includes("i.ibb.co")
+            ) {
+                btnSimpanEdit.textContent = "Mengonversi link...";
+            }
+            finalImageUrl = await uploadKeImgBB(finalImageUrl);
+        }
+
+        btnSimpanEdit.textContent = "Menyimpan...";
+        const payload = {
+            nama: document.getElementById("edit-nama").value.trim(),
+            kategori: document.getElementById("edit-kategori").value,
+            harga: parseInt(document.getElementById("edit-harga").value, 10),
+            stok: parseInt(document.getElementById("edit-stok").value, 10),
+            image_url: finalImageUrl || null,
+            deskripsi: document.getElementById("edit-deskripsi").value.trim(),
+        };
+
         await fetchAPI(`/api/products/${idProduk}`, {
             method: "PUT",
             body: JSON.stringify(payload),
@@ -474,6 +584,8 @@ async function simpanEditProduk(idProduk) {
         await muatKategoriAdmin();
     } catch (error) {
         alert("Gagal menyimpan perubahan: " + error.message);
+        btnSimpanEdit.disabled = false;
+        btnSimpanEdit.textContent = "Simpan";
     }
 }
 
