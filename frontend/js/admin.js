@@ -1,42 +1,51 @@
 // ==========================================
-// KONFIGURASI UPLOAD & KONVERSI GAMBAR (IMGBB)
+// KONFIGURASI UPLOAD & KONVERSI GAMBAR (CLOUDINARY)
 // ==========================================
-const IMGBB_API_KEY = "93a5f2b5a67ddfd0fdd95114bb98a722";
+const CLOUDINARY_CLOUD_NAME = "bp4yfsli";
+const CLOUDINARY_UPLOAD_PRESET = "Toko-Cikgu";
 
-async function uploadKeImgBB(sumber) {
-    if (!IMGBB_API_KEY) {
-        throw new Error("API Key ImgBB belum diisi di Frontend/js/admin.js");
+async function uploadKeCloudinary(sumber) {
+    if (
+        !CLOUDINARY_CLOUD_NAME ||
+        CLOUDINARY_CLOUD_NAME === "TEMPEL_CLOUD_NAME_KAMU" ||
+        !CLOUDINARY_UPLOAD_PRESET ||
+        CLOUDINARY_UPLOAD_PRESET === "TEMPEL_UPLOAD_PRESET_KAMU"
+    ) {
+        throw new Error("Cloud Name atau Upload Preset Cloudinary belum diisi di Frontend/js/admin.js");
     }
+
+    const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
 
     // Jika sumber berupa link teks (URL)
     if (typeof sumber === "string") {
         const urlTrim = sumber.trim();
 
-        // 1. Jika nama file lokal (misal "madu.jpg"), jangan diubah
+        // 1. Jika nama file lokal di Frontend/images/ (misal "madu.jpg"), biarkan apa adanya
         if (!urlTrim.startsWith("http://") && !urlTrim.startsWith("https://")) {
             return urlTrim;
         }
 
-        // 2. Jika sudah berupa Direct Link ImgBB, langsung gunakan
-        if (urlTrim.includes("i.ibb.co")) {
+        // 2. Jika sudah berupa link Cloudinary, langsung gunakan
+        if (urlTrim.includes("res.cloudinary.com")) {
             return urlTrim;
         }
 
-        // 3. Kirim link eksternal apa pun ke ImgBB untuk dikonversi jadi link permanen
+        // 3. Kirim link eksternal apa pun ke Cloudinary untuk dikonversi jadi link permanen
         const formDataUrl = new FormData();
-        formDataUrl.append("image", urlTrim);
+        formDataUrl.append("file", urlTrim);
+        formDataUrl.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
-        const resUrl = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+        const resUrl = await fetch(endpoint, {
             method: "POST",
             body: formDataUrl,
         });
 
         const dataUrl = await resUrl.json();
-        if (resUrl.ok && dataUrl.success) {
-            return dataUrl.data.url;
+        if (resUrl.ok && dataUrl.secure_url) {
+            return dataUrl.secure_url;
         }
 
-        // 4. Fallback: ambil gambar lewat browser sebagai Blob lalu unggah ke ImgBB
+        // 4. Fallback: unduh gambar lewat browser sebagai Blob lalu unggah ke Cloudinary
         try {
             const imgRes = await fetch(urlTrim);
             if (!imgRes.ok) throw new Error("Link gambar tidak dapat diakses");
@@ -47,41 +56,43 @@ async function uploadKeImgBB(sumber) {
             }
 
             const formDataBlob = new FormData();
-            formDataBlob.append("image", blob, "converted-image.png");
+            formDataBlob.append("file", blob, "converted-image.png");
+            formDataBlob.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
-            const resBlob = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+            const resBlob = await fetch(endpoint, {
                 method: "POST",
                 body: formDataBlob,
             });
 
             const dataBlob = await resBlob.json();
-            if (resBlob.ok && dataBlob.success) {
-                return dataBlob.data.url;
+            if (resBlob.ok && dataBlob.secure_url) {
+                return dataBlob.secure_url;
             }
         } catch (fallbackErr) {
             throw new Error(
                 dataUrl.error?.message ||
                 fallbackErr.message ||
-                "Link gagal dikonversi ke ImgBB. Pastikan link mengarah ke file gambar atau upload dari perangkat."
+                "Link gagal dikonversi ke Cloudinary. Coba simpan gambar lalu pilih dari perangkat."
             );
         }
     }
 
     // Jika sumber berupa File dari penyimpanan lokal
     const formData = new FormData();
-    formData.append("image", sumber);
+    formData.append("file", sumber);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
-    const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+    const response = await fetch(endpoint, {
         method: "POST",
         body: formData,
     });
 
     const hasil = await response.json();
-    if (!response.ok || !hasil.success) {
-        throw new Error(hasil.error?.message || "Gagal mengunggah gambar ke ImgBB");
+    if (!response.ok || !hasil.secure_url) {
+        throw new Error(hasil.error?.message || "Gagal mengunggah gambar ke Cloudinary");
     }
 
-    return hasil.data.url;
+    return hasil.secure_url;
 }
 
 // ==========================================
@@ -423,16 +434,16 @@ if (formTambahProduk) {
             const fileGambar = inputFoto && inputFoto.files.length > 0 ? inputFoto.files[0] : null;
 
             if (fileGambar) {
-                btnSimpan.textContent = "Mengunggah foto ke ImgBB...";
-                finalImageUrl = await uploadKeImgBB(fileGambar);
+                btnSimpan.textContent = "Mengunggah foto...";
+                finalImageUrl = await uploadKeCloudinary(fileGambar);
             } else if (finalImageUrl) {
                 if (
                     (finalImageUrl.startsWith("http://") || finalImageUrl.startsWith("https://")) &&
-                    !finalImageUrl.includes("i.ibb.co")
+                    !finalImageUrl.includes("res.cloudinary.com")
                 ) {
-                    btnSimpan.textContent = "Mengonversi link ke ImgBB...";
+                    btnSimpan.textContent = "Mengonversi link...";
                 }
-                finalImageUrl = await uploadKeImgBB(finalImageUrl);
+                finalImageUrl = await uploadKeCloudinary(finalImageUrl);
             }
 
             btnSimpan.textContent = "Menyimpan produk...";
@@ -512,7 +523,7 @@ function bukaModalEdit(idProduk) {
                 <input type="file" id="edit-file-gambar" accept="image/*" class="input-admin" style="padding: 8px 12px; font-size: 13px;">
             </div>
             <div style="margin-bottom: 12px;">
-                <label style="font-weight: 600; font-size: 13px;">Atau Link URL / Nama File Gambar (Otomatis ke ImgBB):</label>
+                <label style="font-weight: 600; font-size: 13px;">Atau Link URL / Nama File Gambar (Otomatis ke Cloudinary):</label>
                 <input type="text" id="edit-image-url" class="input-admin" value="${produk.image_url || ""}" placeholder="Tempel link gambar dari web mana pun...">
             </div>
             <div style="margin-bottom: 18px;">
@@ -552,15 +563,15 @@ async function simpanEditProduk(idProduk) {
 
         if (fileBaru) {
             btnSimpanEdit.textContent = "Mengunggah foto...";
-            finalImageUrl = await uploadKeImgBB(fileBaru);
+            finalImageUrl = await uploadKeCloudinary(fileBaru);
         } else if (finalImageUrl) {
             if (
                 (finalImageUrl.startsWith("http://") || finalImageUrl.startsWith("https://")) &&
-                !finalImageUrl.includes("i.ibb.co")
+                !finalImageUrl.includes("res.cloudinary.com")
             ) {
                 btnSimpanEdit.textContent = "Mengonversi link...";
             }
-            finalImageUrl = await uploadKeImgBB(finalImageUrl);
+            finalImageUrl = await uploadKeCloudinary(finalImageUrl);
         }
 
         btnSimpanEdit.textContent = "Menyimpan...";
