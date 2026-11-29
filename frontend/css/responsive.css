@@ -1,0 +1,266 @@
+/* =========================================================
+   GLOBAL RESPONSIVE STYLESHEET - TOKO CIKGU (TABLET & HP)
+   ========================================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* =========================================================
+   1. TABLET & LAYAR MENENGAH (maksimal 900px)
+   ========================================================= */
+@media (max-width: 900px) {
+  .container,
+  main {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  /* Banner Toko (Keudai & Butik) */
+  .store-banner {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 16px !important;
+    padding: 20px 16px !important;
+  }
+
+  .banner-cards {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .banner-slogan br {
+    display: none;
+  }
+
+  /* Grid Produk Katalog & Admin: 2 Kolom di Tablet */
+  .product-grid,
+  #admin-product-grid,
+  #admin-kategori-herbal,
+  #admin-kategori-butik,
+  #admin-stok-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+
+  /* Layout 2 Kolom (Detail Produk, Checkout, Tambah Produk Admin) */
+  .detail-grid,
+  .checkout-grid,
+  .add-product-grid,
+  .profile-grid,
+  .hero-section {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+  }
+}
+
+/* =========================================================
+   2. MOBILE / LAYAR HP (maksimal 600px)
+   ========================================================= */
+@media (max-width: 600px) {
+  /* --- HEADER & NAVBAR (PEMBELI & ADMIN) --- */
+  header,
+  .topbar-purple,
+  .topbar-green,
+  .topbar-admin,
+  .navbar {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    padding: 12px 16px !important;
+  }
+
+  .brand-title {
+    font-size: 18px !important;
+    gap: 8px !important;
+  }
+
+  .nav-actions {
+    display: contents !important;
+  }
+
+  .icon-circle {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 15px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .search-box {
+    order: 3;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 2px !important;
+  }
+
+  .search-box input {
+    width: 100% !important;
+    font-size: 14px !important;
+  }
+
+  /* --- BERANDA (INDEX.HTML) --- */
+  .hero-section {
+    padding: 24px 16px !important;
+    text-align: center !important;
+  }
+
+  .hero-title,
+  h1 {
+    font-size: 24px !important;
+    line-height: 1.3 !important;
+  }
+
+  .store-selection,
+  .category-grid,
+  .dual-cards {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* --- PROMO PRODUK BARU (KEUDAI & BUTIK) --- */
+  .banner-badge {
+    font-size: 16px !important;
+    padding: 8px 16px !important;
+  }
+
+  .banner-badge br,
+  .promo-text-purple br,
+  .promo-text-green br {
+    display: none;
+  }
+
+  .promo-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    padding: 16px !important;
+  }
+
+  .promo-text-purple,
+  .promo-text-green {
+    text-align: center !important;
+    font-size: 20px !important;
+  }
+
+  .promo-highlight {
+    width: 100% !important;
+    flex-direction: column !important;
+    text-align: center !important;
+    gap: 12px !important;
+  }
+
+  .promo-highlight img {
+    width: 100% !important;
+    max-width: 220px !important;
+    height: auto !important;
+    margin: 0 auto !important;
+  }
+
+  /* --- KATALOG & KARTU PRODUK (2 KOLOM RAPI) --- */
+  .product-grid,
+  #admin-product-grid,
+  #admin-kategori-herbal,
+  #admin-kategori-butik,
+  #admin-stok-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .product-img-wrap img,
+  .product-grid img {
+    height: 145px !important;
+    object-fit: cover !important;
+  }
+
+  .product-info-green h4,
+  .product-info-purple h4 {
+    font-size: 14px !important;
+  }
+
+  .product-info-green p,
+  .product-info-purple p {
+    font-size: 13px !important;
+  }
+
+  /* --- OVERRIDE INLINE 2-KOLOM (SEPERTI HARGA & STOK DI TAMBAH PRODUK) --- */
+  form div[style*="grid-template-columns"],
+  .form-row-2 {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .upload-box {
+    width: 100% !important;
+    height: 220px !important;
+  }
+
+  /* --- DETAIL PRODUK & CHECKOUT --- */
+  .detail-actions,
+  .checkout-actions {
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+
+  .detail-actions button,
+  .checkout-actions button,
+  .btn-yellow,
+  .btn-pill-green,
+  .btn-pill-purple {
+    width: 100% !important;
+    text-align: center !important;
+  }
+
+  .cart-item {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  /* --- LOGIN, REGISTER, & PROFIL --- */
+  .auth-card,
+  .login-card,
+  .register-card,
+  .profile-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 20px 16px !important;
+    margin: 16px auto !important;
+  }
+
+  /* --- TABEL ADMIN (DATA PEMBELI) AGAR BISA DI-SCROLL HORIZONTAL --- */
+  table {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+  }
+
+  th, td {
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+  }
+
+  /* --- PAGINATION --- */
+  #pagination-container {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+}
