@@ -264,3 +264,49 @@ img {
     gap: 8px !important;
   }
 }
+
+/* =========================================================
+   3. PERBAIKAN HALAMAN DETAIL PRODUK (MOBILE & TABLET)
+   ========================================================= */
+@media (max-width: 900px) {
+  /* Pastikan kontainer detail produk menjadi 1 kolom penuh */
+  [class*="detail-grid"],
+  [class*="detail-container"],
+  [class*="product-detail"],
+  .detail-box,
+  .detail-wrapper {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+    gap: 20px !important;
+  }
+
+  /* Paksa kolom gambar & kolom deskripsi mengambil lebar 100% */
+  [class*="detail-grid"] > div,
+  [class*="detail-container"] > div,
+  [class*="product-detail"] > div,
+  .detail-box > div,
+  .detail-wrapper > div,
+  [class*="detail-img"],
+  [class*="detail-image"] {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Bebaskan tinggi gambar detail produk dari batas 145px katalog */
+  [class*="detail"] img,
+  [class*="detail"] .product-img-wrap img,
+  .detail-box img,
+  .detail-wrapper img {
+    width: 100% !important;
+    max-width: 340px !important;
+    height: auto !important;
+    max-height: 340px !important;
+    object-fit: contain !important;
+    display: block !important;
+    margin: 0 auto !important;
+  }
+}
