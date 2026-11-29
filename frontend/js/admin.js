@@ -32,7 +32,7 @@ function renderKartuAdmin(item, bisaEdit = true) {
     return `
         <div class="${cardClass}" ${aksiKlik} title="Klik untuk edit atau hapus produk">
             <div class="product-img-wrap">
-                <img src="${fotoUrl}" alt="${item.nama_produk}">
+                <img src="${fotoUrl}" alt="${item.nama_produk}" onerror="this.src='https://placehold.co/400x400?text=Toko+Cikgu'">
             </div>
             <div class="${infoClass}">
                 <h4>${item.nama_produk}</h4>
@@ -163,7 +163,7 @@ async function muatHalamanTambahStok() {
                 return `
                     <div>
                         <div class="${cardClass}">
-                            <div class="product-img-wrap"><img src="${fotoUrl}" alt="${item.nama_produk}"></div>
+                            <div class="product-img-wrap"><img src="${fotoUrl}" alt="${item.nama_produk}" onerror="this.src='https://placehold.co/400x400?text=Toko+Cikgu'"></div>
                             <div class="${infoClass}">
                                 <h4>${item.nama_produk}</h4>
                                 <p>${formatRupiah(item.harga)}</p>
@@ -189,7 +189,7 @@ async function tambahStokProduk(idProduk, namaProduk, stokSekarang) {
         "10"
     );
 
-    if (inputTambahan === null) return; // Admin menekan Cancel
+    if (inputTambahan === null) return;
     const tambahan = parseInt(inputTambahan, 10);
 
     if (isNaN(tambahan) || tambahan <= 0) {
@@ -233,7 +233,6 @@ async function muatDataPembeliAdmin() {
 
         tabelDataPembeli.innerHTML = daftarPesanan
             .map((trx) => {
-                // Pisahkan format "Nama (Telpon) - Alamat" yang disimpan saat checkout
                 let namaPenerima = trx.nama_akun || "-";
                 let telpPenerima = "-";
                 let alamatBersih = trx.alamat_kirim || "-";
@@ -282,9 +281,29 @@ muatDataPembeliAdmin();
 // ==========================================
 const boxUpload = document.getElementById("box-upload-foto");
 const inputFoto = document.getElementById("input-foto");
+const inputUrlGambar = document.getElementById("input-url-gambar");
 const previewFoto = document.getElementById("preview-foto");
 const placeholderUpload = document.getElementById("placeholder-upload");
 const formTambahProduk = document.getElementById("form-tambah-produk");
+
+function tampilkanPreviewTambah(sumber) {
+    if (!previewFoto || !placeholderUpload) return;
+
+    if (!sumber) {
+        previewFoto.style.display = "none";
+        placeholderUpload.style.display = "block";
+        return;
+    }
+
+    previewFoto.src = sumber;
+    previewFoto.style.display = "block";
+    placeholderUpload.style.display = "none";
+
+    previewFoto.onerror = () => {
+        previewFoto.style.display = "none";
+        placeholderUpload.style.display = "block";
+    };
+}
 
 if (boxUpload && inputFoto) {
     boxUpload.addEventListener("click", () => inputFoto.click());
@@ -292,10 +311,17 @@ if (boxUpload && inputFoto) {
     inputFoto.addEventListener("change", function () {
         const file = this.files[0];
         if (file) {
-            previewFoto.src = URL.createObjectURL(file);
-            previewFoto.style.display = "block";
-            placeholderUpload.style.display = "none";
+            if (inputUrlGambar) inputUrlGambar.value = "";
+            tampilkanPreviewTambah(URL.createObjectURL(file));
         }
+    });
+}
+
+if (inputUrlGambar) {
+    inputUrlGambar.addEventListener("input", function () {
+        const url = this.value.trim();
+        if (url && inputFoto) inputFoto.value = "";
+        tampilkanPreviewTambah(url ? getGambarUrl(url) : "");
     });
 }
 
@@ -307,12 +333,16 @@ if (formTambahProduk) {
         btnSimpan.textContent = "Menyimpan...";
         btnSimpan.disabled = true;
 
+        const urlGambar = inputUrlGambar ? inputUrlGambar.value.trim() : "";
+        const fileGambar = inputFoto && inputFoto.files.length > 0 ? inputFoto.files[0] : null;
+
         const dataProduk = {
-            nama: document.getElementById("input-nama").value,
+            nama: document.getElementById("input-nama").value.trim(),
             harga: parseInt(document.getElementById("input-harga").value, 10),
             stok: parseInt(document.getElementById("input-stok").value, 10),
             kategori: document.getElementById("input-kategori").value,
-            deskripsi: document.getElementById("input-deskripsi").value,
+            deskripsi: document.getElementById("input-deskripsi").value.trim(),
+            image_url: urlGambar || null,
         };
 
         try {
@@ -322,9 +352,8 @@ if (formTambahProduk) {
             });
 
             const idProdukBaru = responProduk.id_produk;
-            const fileGambar = inputFoto.files[0];
 
-            if (fileGambar && idProdukBaru) {
+            if (!urlGambar && fileGambar && idProdukBaru) {
                 btnSimpan.textContent = "Mengunggah foto...";
                 const formData = new FormData();
                 formData.append("file", fileGambar);
@@ -392,6 +421,10 @@ function bukaModalEdit(idProduk) {
                     <input type="number" id="edit-stok" class="input-admin" value="${produk.stok}">
                 </div>
             </div>
+            <div style="margin-bottom: 12px;">
+                <label style="font-weight: 600; font-size: 13px;">Link URL / Nama File Gambar:</label>
+                <input type="text" id="edit-image-url" class="input-admin" value="${produk.image_url || ""}" placeholder="https://i.ibb.co/... atau nama-file.png">
+            </div>
             <div style="margin-bottom: 18px;">
                 <label style="font-weight: 600; font-size: 13px;">Deskripsi:</label>
                 <textarea id="edit-deskripsi" class="input-admin" rows="3">${produk.deskripsi || ""}</textarea>
@@ -419,11 +452,13 @@ function bukaModalEdit(idProduk) {
 }
 
 async function simpanEditProduk(idProduk) {
+    const urlGambarEdit = document.getElementById("edit-image-url").value.trim();
     const payload = {
         nama: document.getElementById("edit-nama").value.trim(),
         kategori: document.getElementById("edit-kategori").value,
         harga: parseInt(document.getElementById("edit-harga").value, 10),
         stok: parseInt(document.getElementById("edit-stok").value, 10),
+        image_url: urlGambarEdit || null,
         deskripsi: document.getElementById("edit-deskripsi").value.trim(),
     };
 
