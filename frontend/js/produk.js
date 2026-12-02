@@ -141,7 +141,7 @@ function renderProdukBaru(daftarProduk) {
             <img src="${fotoUrl}" alt="${produkTerbaru.nama_produk}">
             <div class="${tema.miniFooterClass}">${produkTerbaru.nama_produk}<br>${formatRupiah(produkTerbaru.harga)}</div>
         </a>
-        <p class="${tema.promoDescClass}">${deskripsi}</p>
+        
     `;
 }
 
